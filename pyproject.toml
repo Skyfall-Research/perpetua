@@ -36,7 +36,8 @@ dependencies = [
 
 [project.urls]
 Repository = "https://github.com/Skyfall-Research/perpetua"
-Documentation = "https://github.com/Skyfall-Research/perpetua/tree/main/docs"
+Documentation = "https://skyfall-research.github.io/perpetua/"
+Changelog = "https://github.com/Skyfall-Research/perpetua/blob/main/CHANGELOG.md"
 Issues = "https://github.com/Skyfall-Research/perpetua/issues"
 
 [project.optional-dependencies]

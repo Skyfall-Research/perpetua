@@ -5,27 +5,27 @@ Perpetua needs Python 3.12 or 3.13.
 ## Install with pip
 
 ```bash
-git clone https://github.com/Skyfall-Research/perpetua.git
-cd perpetua
-pip install ".[training]"        # the core plus the learners
+pip install "perpetua-rl[training]"        # the core plus the learners
 ```
 
-The installed copy records the commit of the clone it was built from, so
-`pp.reporting.provenance()` can name it in results; it does not follow the
-clone afterwards, so install again after `git pull`
+A release records the commit it was built from, so
+`pp.reporting.provenance()` can name it in results
 (see [reproducibility](reproducibility.md#versions)).
 
 This is enough for the quickstart and the tutorials that use only native
 worlds. Three tutorials need more: the gymnax and task-switching tutorials need
 the `interop` extra, and the Continual World tutorial needs `training` (already
 installed above) and `metaworld`.
-`pip install ".[training,interop,metaworld]"` covers all of them. Leave out
-`[training]` for the core alone (JAX, Gymnasium, Orbax), or name other extras
-from the table below, for example `pip install ".[training,interop]"`.
+`pip install "perpetua-rl[training,interop,metaworld]"` covers all of them.
+Leave out `[training]` for the core alone (JAX, Gymnasium, Orbax), or name other extras
+from the table below, for example
+`pip install "perpetua-rl[training,interop]"`.
 
 ```{note}
-Perpetua is not on PyPI yet. Once it is published the install line becomes
-`pip install "perpetua-rl[training]"` (the name is provisional).
+Perpetua is an alpha, and the API may change between releases. To install the
+current `main` instead of a release, clone the repository and run
+`pip install ".[training]"` in it; that copy records the clone's commit and
+does not follow the clone afterwards, so install again after `git pull`.
 ```
 
 ## Install for development with uv

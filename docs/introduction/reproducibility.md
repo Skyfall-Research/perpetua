@@ -96,6 +96,7 @@ Where `revision` comes from depends on how Perpetua was installed:
 |---|---|---|
 | A git checkout, including `uv sync` and `pip install -e .` | the checked-out commit, read from git when the result is produced | whether tracked files have uncommitted changes now |
 | From a git URL (`pip install "git+https://..."`) | the commit the installer recorded | `None` (not recorded) |
+| A release from PyPI (`pip install perpetua-rl`) | the commit the release was built from, tagged `v<version>` | `False` |
 | A copy built from a clone (`pip install .`, `uv pip install .`, `uv build`) | the commit the clone was at when the wheel or sdist was built | whether tracked files had uncommitted changes at build time |
 | A wheel or sdist built outside a git checkout, or a checkout on a machine without `git` | `None` | `None` |
 
@@ -103,8 +104,8 @@ The three sources are tried in that order, so a checkout always reports its
 live state. A copy built from a clone does not follow the clone afterwards:
 after `git pull`, install again. A dirty revision does not identify the code,
 so commit before a run you intend to report. When `revision` is `None` only
-the version is known, and until releases are published a version does not
-identify a commit.
+the version is known, and a version identifies a commit only when it is a
+release.
 Keep the dependency lock file with the result as well: the record names JAX
 but not every dependency. Across versions, the changelog's "Changes results"
 section lists every change that alters a trajectory or a learner's numbers

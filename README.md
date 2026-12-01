@@ -18,25 +18,31 @@ three things:
 - **Privilege is opt-in.** The agent is not told when the world changed. An
   `Oracle` can expose that, and the choice is recorded with the results.
 
-**Status:** pre-release. Not on PyPI yet (the name `perpetua-rl` is
-provisional). Perpetua is released under the [MIT licence](https://github.com/Skyfall-Research/perpetua/blob/main/LICENSE).
+**Status:** alpha. Perpetua is on PyPI as
+[`perpetua-rl`](https://pypi.org/project/perpetua-rl/), and the API may still
+change between releases. Perpetua is released under the [MIT licence](https://github.com/Skyfall-Research/perpetua/blob/main/LICENSE).
 
 ## Install
 
-Python 3.12 or 3.13 and [uv](https://docs.astral.sh/uv/).
+Python 3.12 or 3.13.
+
+```bash
+pip install "perpetua-rl[training]"   # core + the PPO/DQN/SAC learners
+python -c "import perpetua as pp; pp.testing.check_env(lambda: pp.make('ContinualGrid-v0')); print('ok')"
+```
+
+On macOS this needs Apple Silicon and an arm64 Python, because JAX publishes
+no Intel macOS wheels. CI runs on Linux only; the 0.0.1a0 release was also
+install-checked by hand on macOS, Windows and Linux arm64.
+
+To work on Perpetua itself, clone the repository and use
+[uv](https://docs.astral.sh/uv/):
 
 ```bash
 git clone https://github.com/Skyfall-Research/perpetua.git
 cd perpetua
-uv sync --locked --extra training   # core + the PPO/DQN/SAC learners
-uv run python -c "import perpetua as pp; pp.testing.check_env(lambda: pp.make('ContinualGrid-v0')); print('ok')"
+uv sync --locked --extra training
 ```
-
-On macOS this needs Apple Silicon and an arm64 Python, because JAX publishes
-no Intel macOS wheels: if `uv sync` reports that `jaxlib` has no wheel for the
-platform, run `uv python install cpython-3.12-macos-aarch64-none` and add
-`--python cpython-3.12-macos-aarch64-none` to the `uv sync` line. macOS is
-checked by hand; CI runs on Linux only.
 
 Other environments and backends are optional extras (`interop` for gymnax,
 `marl` for PettingZoo, `cuda13` for NVIDIA GPUs on Linux, ...); see
