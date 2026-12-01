@@ -47,6 +47,27 @@ def set_floats(config: object, names: tuple[str, ...]) -> None:
         object.__setattr__(config, name, value)
 
 
+def check_shrink_perturb(config: Any) -> None:
+    """Validate a config's ``shrink`` and ``perturb`` against its reset options.
+
+    Shrink and perturb runs on the ``reset_interval`` schedule and replaces
+    the layer reset, so it needs an interval and ``reset_last_layers=0``.
+    """
+    set_floats(config, ("shrink", "perturb"))
+    if not 0.0 <= config.shrink <= 1.0:
+        raise ValueError("shrink must be in [0, 1].")
+    if not math.isfinite(config.perturb) or config.perturb < 0.0:
+        raise ValueError("perturb must be finite and nonnegative.")
+    if config.shrink == 1.0 and config.perturb == 0.0:
+        return
+    if config.reset_interval is None:
+        raise ValueError("shrink and perturb run every reset_interval updates; set reset_interval.")
+    if config.reset_last_layers != 0:
+        raise ValueError(
+            "shrink and perturb replace the layer reset; set reset_last_layers=0 to use them."
+        )
+
+
 def as_float32(leaf: Any) -> jax.Array:
     """Hyperparameter override leaf as a float32 array, like ``from_config`` makes."""
     return jnp.asarray(leaf, dtype=jnp.float32)

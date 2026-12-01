@@ -32,6 +32,7 @@ from perpetua.agents._common import (
     bridge_step,
     check_discrete_actions,
     check_environment_pixel_scale,
+    check_shrink_perturb,
     check_torso_observations,
     checked_hyperparameters,
     compile_chunk,
@@ -50,7 +51,13 @@ from perpetua.agents.encoders import (
     check_pixel_scale,
     resolve_pixel_scale,
 )
-from perpetua.agents.plasticity import Params, adam, crelu, graft_top_layers
+from perpetua.agents.plasticity import (
+    Params,
+    adam,
+    crelu,
+    graft_top_layers,
+    shrink_and_perturb,
+)
 from perpetua.core import Clock, Environment, Info, JSONValue, as_int
 
 __all__ = [
@@ -132,6 +139,8 @@ class DQNConfig:
     reset_interval: int | None = None
     reset_last_layers: int = 2
     pixel_scale: float | None = None
+    shrink: float = 1.0
+    perturb: float = 0.0
 
     def __post_init__(self) -> None:
         if self.torso not in {"mlp", "cnn"}:
@@ -193,6 +202,7 @@ class DQNConfig:
             raise ValueError("Learning rate and maximum gradient norm must be positive.")
         if self.l2_coefficient < 0:
             raise ValueError("l2_coefficient must be nonnegative.")
+        check_shrink_perturb(self)
         if not 0 <= self.gamma <= 1:
             raise ValueError("Gamma must be in [0, 1].")
         if not 0 <= self.epsilon <= 1:
@@ -680,7 +690,12 @@ class DQN:
                     agent.hyperparameters,
                     agent.reward_rate,
                 )
-                return reset_dqn_layers(agent, fresh, self.config.reset_last_layers)
+                reset = reset_dqn_layers(agent, fresh, self.config.reset_last_layers)
+                shrink, perturb = self.config.shrink, self.config.perturb
+                return reset._replace(
+                    params=shrink_and_perturb(reset.params, fresh_params, shrink, perturb),
+                    target=shrink_and_perturb(reset.target, fresh_params, shrink, perturb),
+                )
 
             trained = periodic_reset(trained, self.config.reset_interval, perform_reset)
         return trained, DQNStats(loss, q_mean, optax.tree.norm(grads))

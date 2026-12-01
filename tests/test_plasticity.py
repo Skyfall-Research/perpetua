@@ -638,3 +638,79 @@ def test_dqn_reset_runs_clean_under_the_key_reuse_checker() -> None:
     with jax.debug_key_reuse(True):
         state = trainer(state)
     assert bool(state.healthy)
+
+
+def test_shrink_and_perturb_blends_every_leaf_with_a_fresh_initialization() -> None:
+    from perpetua.agents.plasticity import shrink_and_perturb
+
+    params = {"params": {"Dense_0": {"kernel": jnp.ones((2, 3)), "bias": jnp.full(3, 4.0)}}}
+    fresh = {"params": {"Dense_0": {"kernel": jnp.full((2, 3), 2.0), "bias": jnp.zeros(3)}}}
+    blended = shrink_and_perturb(params, fresh, 0.5, 0.1)
+    np.testing.assert_allclose(blended["params"]["Dense_0"]["kernel"], 0.7, rtol=1e-6)
+    np.testing.assert_allclose(blended["params"]["Dense_0"]["bias"], 2.0, rtol=1e-6)
+    assert shrink_and_perturb(params, fresh, 1.0, 0.0) is params
+
+
+@pytest.mark.parametrize("config", [PPOConfig, DQNConfig, SACConfig])
+def test_shrink_and_perturb_config_validation(config: Any) -> None:
+    assert (config().shrink, config().perturb) == (1.0, 0.0)
+    with pytest.raises(ValueError, match=r"shrink must be in \[0, 1\]"):
+        config(shrink=1.5, reset_interval=2, reset_last_layers=0)
+    with pytest.raises(ValueError, match="perturb must be finite and nonnegative"):
+        config(perturb=-0.1, reset_interval=2, reset_last_layers=0)
+    with pytest.raises(ValueError, match="set reset_interval"):
+        config(shrink=0.5)
+    with pytest.raises(ValueError, match="set reset_last_layers=0"):
+        config(perturb=0.1, reset_interval=2)
+    accepted = config(shrink=0.5, perturb=0.1, reset_interval=2, reset_last_layers=0)
+    assert (accepted.shrink, accepted.perturb) == (0.5, 0.1)
+
+
+def _after_one_event(kind: str, **options: Any) -> Any:
+    """The learner state right after its first scheduled event, from a fixed seed."""
+    shared: dict[str, Any] = {
+        "rollout_steps": 4,
+        "hidden_size": 8,
+        "reset_interval": 2,
+        "reset_last_layers": 0,
+    }
+    replay: dict[str, Any] = {"buffer_capacity": 16, "batch_size": 2, "gradient_steps": 1}
+    if kind == "ppo":
+        env = pp.make("ContinualGrid-v0", size=3)
+        config = PPOConfig(epochs=1, minibatches=1, **shared, **options)
+        trainer: Any = PPORunner(env, PPO(action_size=5, config=config))
+    elif kind == "dqn":
+        env = pp.make("ContinualGrid-v0", size=3)
+        trainer = DQNRunner(
+            env, DQN(action_size=5, config=DQNConfig(**shared, **replay, **options))
+        )
+    else:
+        env = pp.make("gymnax/Pendulum-v1")
+        agent = SAC(
+            action_low=env.action_space.low[0],
+            action_high=env.action_space.high[0],
+            config=SACConfig(**shared, **replay, **options),
+        )
+        trainer = SACRunner(env, agent)
+    state = trainer(trainer(trainer.init(seed=0, window_size=4)))
+    assert int(state.agent.reset_age) == 0
+    return state.agent.params
+
+
+@pytest.mark.parametrize("kind", ["ppo", "dqn", "sac"])
+def test_scheduled_event_shrinks_and_perturbs_the_whole_network(kind: str) -> None:
+    if kind == "sac":
+        pytest.importorskip("gymnax")
+    plain = jax.tree.leaves(_after_one_event(kind))
+    halved = jax.tree.leaves(_after_one_event(kind, shrink=0.5))
+    small = jax.tree.leaves(_after_one_event(kind, perturb=0.1))
+    large = jax.tree.leaves(_after_one_event(kind, perturb=0.2))
+    moved = 0.0
+    for before, half, one, two in zip(plain, halved, small, large, strict=True):
+        # Until the event the runs are identical, so shrinking alone halves every leaf.
+        np.testing.assert_array_equal(half, 0.5 * before)
+        # The perturbation is a fresh initialization scaled by ``perturb``.
+        np.testing.assert_allclose(two - before, 2.0 * (one - before), atol=1e-6)
+        moved = max(moved, float(jnp.max(jnp.abs(one - before))))
+    assert moved > 1e-3
+    assert any(float(jnp.max(jnp.abs(leaf))) > 0 for leaf in plain)
