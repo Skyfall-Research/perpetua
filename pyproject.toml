@@ -47,7 +47,7 @@ training = ["flax>=0.12.10,<0.13", "optax>=0.2.8,<0.3"]
 # gymnax 0.0.9 imports six undeclared; python-dateutil 4 stopped providing it.
 interop = ["gymnax==0.0.9", "six>=1.16"]
 cpu-bridge = ["envpool>=1.2.7,<1.3; sys_platform == 'linux'"]
-marl = ["pettingzoo>=1.27,<1.28", "mpe2>=1.1.1,<1.2"]
+marl = ["pettingzoo>=1.27,<1.28", "mpe2>=1.1.1,<1.3"]
 jaxmarl = ["jaxmarl>=0.2,<0.3", "six>=1.16"]
 meal = ["meal-bench==0.3.1", "six>=1.16", "distrax==0.1.9", "tfp-nightly==0.26.0.dev20261030"]
 metaworld = ["metaworld==3.1.1", "gymnasium[mujoco]>=1.4,<2"]
@@ -71,7 +71,7 @@ dev = [
     "six>=1.16",
     "envpool>=1.2.7,<1.3; sys_platform == 'linux'",
     "pettingzoo>=1.27,<1.28",
-    "mpe2>=1.1.1,<1.2",
+    "mpe2>=1.1.1,<1.3",
     "jaxmarl>=0.2,<0.3",
     "metaworld==3.1.1",
     "gymnasium[mujoco]>=1.4,<2",
