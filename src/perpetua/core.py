@@ -337,6 +337,10 @@ class Oracle[StateT]:
         """Return evaluator-only diagnostics, not ordinary agent observations."""
         return self.env.privileged(state)
 
+    def render(self, state: StateT) -> jax.Array:
+        """Draw the wrapped environment's state; see :mod:`perpetua.render`."""
+        return cast(Any, self.env).render(state)
+
 
 class OneHotObservation[StateT]:
     """Append an exposed Oracle field to every observation as a one-hot code.
@@ -418,6 +422,10 @@ class OneHotObservation[StateT]:
     def privileged(self, state: StateT) -> dict[str, jax.Array]:
         """Evaluator-only diagnostics of the wrapped environment."""
         return self.env.privileged(state)
+
+    def render(self, state: StateT) -> jax.Array:
+        """Draw the wrapped environment's state; see :mod:`perpetua.render`."""
+        return cast(Any, self.env).render(state)
 
     def close(self) -> None:
         """Close the wrapped environment if it holds external resources."""

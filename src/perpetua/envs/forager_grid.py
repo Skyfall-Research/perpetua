@@ -39,6 +39,7 @@ import numpy as np
 from gymnasium import spaces
 from jax.typing import ArrayLike
 
+from perpetua import render as draw
 from perpetua.core import EnvInfo, Metadata, as_int
 from perpetua.envs.continual_grid import MOVES, masked_actions, spawn_off_goal
 
@@ -196,3 +197,15 @@ class ForagerGrid:
         """No world-side privileged fields; drift provides the mass."""
         del state
         return {}
+
+    def render(self, state: ForagerState, params: ForagerParams, *, cell: int = 16) -> jax.Array:
+        """Draw the goal and the agents: uint8 (size*cell + 1, size*cell + 1, 3).
+
+        An agent darkens from blue to black as its hidden mass goes from 1 to
+        ``max_mass``.
+        """
+        image = draw.cells(draw.board(self.size, cell), self._goal()[None], draw.GOAL, cell=cell)
+        mass = jnp.clip(params.mass, 1.0, self.max_mass)
+        weight = ((mass - 1.0) / max(self.max_mass - 1.0, 1e-6))[:, None]
+        colors = (1.0 - weight) * jnp.asarray(draw.AGENT) + weight * jnp.asarray(draw.INK)
+        return draw.agents(image, state.positions, state.active, cell=cell, color=colors)

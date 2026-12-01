@@ -4,6 +4,18 @@ Perpetua is an alpha: anything may change between releases. This file lists
 changes that alter results, checkpoints or the public contract, so that a run
 can be compared with an earlier one.
 
+## Unreleased
+
+### Added
+
+- **`pp.render`:** `env.render(state)` draws a state as uint8
+  `(height, width, 3)` on the seven native worlds, as a pure function that
+  compiles and vmaps. `pp.render.record` returns the frames of a segment and
+  advances the lifetime as `pp.runtime.Runner` does; `pp.render.save` writes a
+  PNG, animated for several frames, or a GIF with the new `render` extra
+  (Pillow). An environment under `DriftEnv` draws by defining
+  `render(self, state, params)`. Results and checkpoints are unchanged.
+
 ## 0.0.1a1 (2026-12-01)
 
 No change to results, checkpoints or the public API since 0.0.1a0.

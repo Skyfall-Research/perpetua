@@ -21,6 +21,7 @@ An environment author implements this small contract:
         def signal(self, previous_state, action, state)  # optional
         def task_id(self, params) -> jax.Array         # optional
         def after_drift(self, state, previous, current, key) -> state  # optional
+        def render(self, state, params) -> uint8 (height, width, 3)  # optional
         def declared_switches(self, previous, current) -> dict[str, jax.Array]  # optional
         def check_drift(self, drifts) -> None          # optional
         def check_schedule(self, field, data) -> None  # optional
@@ -553,6 +554,21 @@ class DriftEnv[StateT, ParamsT]:
             "space_change": self._space_change(env_state, previous, current, info["action_mask"]),
         }
         return next_state, obs, reward, observed
+
+    def render(self, state: DriftEnvState[StateT], **options: Any) -> jax.Array:
+        """Draw the state under its effective parameters: uint8 (height, width, 3).
+
+        Calls the environment's ``render(state, params, **options)``. A frame
+        shows hidden parameters; see :mod:`perpetua.render`. Raises
+        ``ValueError`` for an environment that does not define ``render``.
+        """
+        draw = getattr(self.env, "render", None)
+        if draw is None:
+            raise ValueError(
+                f"{self.metadata['env_id']} does not define render(state, params), "
+                "so it cannot be drawn."
+            )
+        return cast(jax.Array, draw(state.env, self._params_of(state.drift), **options))
 
     def privileged(self, state: DriftEnvState[StateT]) -> dict[str, jax.Array]:
         """Drift diagnostics plus the environment's own privileged fields.

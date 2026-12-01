@@ -292,6 +292,13 @@ moves, the framework compares each agent's mask before and after at the same
 world state and raises `space_change` for the agents whose mask changed (see
 [evolving spaces](evolving-spaces.md)).
 
+### `render(state, params) -> image` — optional
+
+Draws the state under the effective parameters as uint8 `(height, width, 3)`.
+With it, `env.render(state)` and `pp.render.record` work on your environment;
+see [pp.render](api/rendering.md) for the drawing helpers. A frame may show
+hidden parameters: it is for looking at a run, not for the policy.
+
 ### `check_drift(drifts)` — optional
 
 `DriftEnv` calls it with the mapping from parameter names to drift processes

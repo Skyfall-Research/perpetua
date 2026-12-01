@@ -24,6 +24,7 @@ import numpy as np
 from gymnasium import spaces
 from jax.typing import ArrayLike
 
+from perpetua import render as draw
 from perpetua.core import EnvInfo, Metadata, as_int
 from perpetua.envs.continual_grid import MOVES, masked_actions
 
@@ -243,3 +244,22 @@ class BeanWorld:
         """No world-side privileged fields; drift provides rewards and regrowth."""
         del state
         return {}
+
+    def render(self, state: BeanState, params: BeanParams, *, cell: int = 4) -> jax.Array:
+        """Draw the whole world: uint8 (size*cell, size*cell, 3).
+
+        Jelly beans are blue, bananas yellow and onions red; a cell whose item
+        has been collected and has not regrown is white, and agents are black.
+        """
+        rows, columns = jnp.meshgrid(jnp.arange(self.size), jnp.arange(self.size), indexing="ij")
+        present = self._present(state, params, jnp.stack((rows, columns), axis=-1))
+        kind = jnp.where(jnp.any(present, axis=-1), jnp.argmax(present, axis=-1) + 1, 0)
+        palette = jnp.asarray(
+            (draw.SURFACE, (41, 120, 214), (237, 189, 51), (209, 59, 59)), dtype=jnp.uint8
+        )
+        image = (
+            palette[kind]
+            .at[state.positions[:, 0], state.positions[:, 1]]
+            .set(jnp.asarray(draw.INK, dtype=jnp.uint8))
+        )
+        return jnp.repeat(jnp.repeat(image, cell, axis=0), cell, axis=1)

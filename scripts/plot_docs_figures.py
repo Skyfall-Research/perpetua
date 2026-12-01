@@ -587,11 +587,25 @@ def frames() -> None:
     _bean_frame()
 
 
+def rendering() -> None:
+    """The animation on the rendering page: a greedy agent through two goal switches."""
+    env = pp.make("ContinualGrid-v0", size=8, drift=pp.drift.Cyclic([(7, 7), (0, 0)], 24))
+    carry = pp.runtime.init_lifetime(env, seed=0)
+    _, recorded = pp.render.record(env, pp.policies.greedy, carry, ticks=72)
+    pp.render.save(OUT / "continual-grid.gif", recorded, fps=8, scale=2)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Draw the figures used in the documentation.")
-    parser.add_argument("figure", choices=("lifetime", "quickstart", "frames", "all"))
+    parser.add_argument("figure", choices=("lifetime", "quickstart", "frames", "rendering", "all"))
     args = parser.parse_args()
-    for name, draw in (("lifetime", lifetime), ("quickstart", quickstart), ("frames", frames)):
+    figures = (
+        ("lifetime", lifetime),
+        ("quickstart", quickstart),
+        ("frames", frames),
+        ("rendering", rendering),
+    )
+    for name, draw in figures:
         if args.figure in (name, "all"):
             draw()
 
