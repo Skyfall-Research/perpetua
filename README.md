@@ -1,3 +1,5 @@
+<p align="center"><img src="https://raw.githubusercontent.com/Skyfall-Research/perpetua/main/docs/figures/logo.svg" width="120" alt="Perpetua logo: a grid whose goal moves across three cells"></p>
+
 # Perpetua
 
 [![PyPI](https://img.shields.io/pypi/v/perpetua-rl)](https://pypi.org/project/perpetua-rl/)

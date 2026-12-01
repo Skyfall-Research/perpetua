@@ -17,6 +17,8 @@ source_suffix = {".md": "markdown"}
 master_doc = "index"
 html_theme = "furo"
 html_title = "Perpetua"
+html_logo = "figures/logo.svg"
+html_favicon = "figures/logo.svg"
 html_static_path = []
 
 myst_enable_extensions = ["colon_fence"]
