@@ -29,11 +29,17 @@ visible and what to do about them.
 
 ## Environment IDs
 
-An ID such as `ContinualGrid-v0` ends in a version. During the alpha, a
-change to an environment's dynamics, rewards or observations is recorded under
-"Changes results" and the ID keeps its suffix. From the first stable release,
-such a change is intended to come with a new suffix (`-v1`), so that an ID
-names one behaviour.
+Native worlds such as `ContinualGrid-v0` end in a Perpetua version. Wrapped
+environments keep their upstream name (`gymnax/CartPole-v1`,
+`gymnax/Asterix-MinAtar`), and a suffix there is upstream's.
+
+During the alpha an ID does not pin behaviour by itself: a change to an
+environment's dynamics, rewards or observations is recorded under "Changes
+results" and the ID stays the same. Behaviour is identified by the Perpetua
+version together with the versions of the installed extras, so report the
+version and keep the dependency lock file. From the first stable release, a
+change to a native world's behaviour is intended to come with a new suffix
+(`-v1`).
 
 ## Platforms
 

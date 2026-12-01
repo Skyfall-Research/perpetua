@@ -181,12 +181,14 @@ jobs:
           version: '0.11.23'
           enable-cache: true
       - run: uv sync --locked --python 3.12
-      - name: Smoke-test a lifetime, a learner and the recorded baselines on Apple Silicon
+      # The recorded baselines are not compared here: they are exact for the CPU
+      # that recorded them, and the hosted runner's differs in the last digits.
+      - name: Smoke-test a lifetime and a learner on Apple Silicon
         run: |
           uv run python -c "import perpetua as pp; pp.testing.check_env(lambda: pp.make('ContinualGrid-v0'))"
           uv run python examples/continual_grid.py --chunks 1 --drift cyclic
           uv run python examples/train_ppo.py --updates 2
-          uv run pytest -q tests/test_baselines.py tests/test_packaging.py
+          uv run pytest -q tests/test_packaging.py tests/test_checkpoint.py
   wheel:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
