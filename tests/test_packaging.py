@@ -29,6 +29,6 @@ def test_metadata_names_the_project_without_a_personal_address() -> None:
     assert project["keywords"]
     urls: dict[str, str] = project["urls"]
     assert {"Repository", "Issues", "Documentation"} <= urls.keys()
-    assert "Homepage" not in urls  # no site is deployed yet
+    assert urls.pop("Documentation") == "https://skyfall-research.github.io/perpetua/"
     assert all(url.startswith(REPOSITORY) for url in urls.values())
     assert (ROOT / "docs" / "index.md").is_file()
