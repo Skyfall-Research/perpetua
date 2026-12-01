@@ -20,6 +20,7 @@ import numpy as np
 from gymnasium import spaces
 from jax.typing import ArrayLike
 
+from perpetua import render as draw
 from perpetua.core import EnvInfo, Metadata, as_int
 from perpetua.envs.continual_grid import MOVES, masked_actions, spawn_off_goal
 from perpetua.spaces import SpaceManager
@@ -167,3 +168,18 @@ class DoorGrid:
         """DoorGrid has no state-side privileged fields; drift provides its own."""
         del state
         return {}
+
+    def render(self, state: DoorState, params: DoorParams, *, cell: int = 16) -> jax.Array:
+        """Draw the goal, the agents and the doors: uint8 (size*cell + 1, size*cell + 1, 3).
+
+        The top, bottom, left and right edges show the up, down, left and right
+        doors, green when open and red when closed.
+        """
+        image = draw.cells(draw.board(self.size, cell), self._goal()[None], draw.GOAL, cell=cell)
+        image = draw.agents(image, state.positions, state.active, cell=cell)
+        edge = max(2, cell // 8)
+        colors = jnp.where(
+            self._doors(params)[:, None], jnp.asarray(draw.OPEN), jnp.asarray(draw.CLOSED)
+        ).astype(jnp.uint8)
+        image = image.at[:edge].set(colors[0]).at[-edge:].set(colors[1])
+        return image.at[edge:-edge, :edge].set(colors[2]).at[edge:-edge, -edge:].set(colors[3])

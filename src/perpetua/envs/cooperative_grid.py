@@ -9,6 +9,7 @@ import numpy as np
 from gymnasium import spaces
 from jax.typing import ArrayLike
 
+from perpetua import render as draw
 from perpetua.core import EnvInfo, Metadata, as_int
 from perpetua.envs.continual_grid import (
     MOVES,
@@ -85,6 +86,11 @@ class CooperativeGrid(ContinualGrid):
                 "respawn": "unique-outside-current-targets",
             },
         }
+
+    def render(self, state: GridState, params: GoalParams, *, cell: int = 16) -> jax.Array:
+        """Draw every slot's target and the agents: uint8 (size*cell + 1, size*cell + 1, 3)."""
+        image = draw.cells(draw.board(self.size, cell), self._targets(params), draw.GOAL, cell=cell)
+        return draw.agents(image, state.positions, state.active, cell=cell)
 
     def _targets(self, params: GoalParams) -> jax.Array:
         goal = self._goal(params)

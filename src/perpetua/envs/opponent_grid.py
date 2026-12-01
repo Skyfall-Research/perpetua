@@ -11,6 +11,7 @@ import jax.numpy as jnp
 import numpy as np
 from jax.typing import ArrayLike
 
+from perpetua import render as draw
 from perpetua.core import EnvInfo, Metadata, as_int
 from perpetua.envs.continual_grid import MOVES, GridState, masked_actions, spawn_off_goal
 from perpetua.envs.cooperative_grid import CooperativeGrid, check_slots
@@ -280,3 +281,18 @@ class OpponentGrid:
         """OpponentGrid has no state-side privileged fields; drift provides its own."""
         del state
         return {}
+
+    def render(self, state: OpponentState, params: OpponentParams, *, cell: int = 16) -> jax.Array:
+        """Draw the goal, learners in blue and opponents in red.
+
+        uint8 (size*cell + 1, size*cell + 1, 3).
+        """
+        image = draw.cells(
+            draw.board(self.size, cell), self.world._goal(params)[None], draw.GOAL, cell=cell
+        )
+        colors = jnp.where(
+            self._control[:, None], jnp.asarray(draw.AGENT), jnp.asarray(draw.CLOSED)
+        )
+        return draw.agents(
+            image, state.world.positions, state.world.active, cell=cell, color=colors
+        )

@@ -1937,6 +1937,9 @@ mjx = [
 morpheus = [
     { name = "httpx" },
 ]
+render = [
+    { name = "pillow" },
+]
 torch = [
     { name = "torch" },
 ]
@@ -1959,6 +1962,7 @@ dev = [
     { name = "mujoco-mjx" },
     { name = "optax" },
     { name = "pettingzoo" },
+    { name = "pillow" },
     { name = "pyright" },
     { name = "pytest" },
     { name = "pytest-cov" },
@@ -2004,13 +2008,14 @@ requires-dist = [
     { name = "optax", marker = "extra == 'training'", specifier = ">=0.2.8,<0.3" },
     { name = "orbax-checkpoint", specifier = ">=0.12.7,<0.13" },
     { name = "pettingzoo", marker = "extra == 'marl'", specifier = ">=1.27,<1.28" },
+    { name = "pillow", marker = "extra == 'render'", specifier = ">=11,<14" },
     { name = "six", marker = "extra == 'interop'", specifier = ">=1.16" },
     { name = "six", marker = "extra == 'jaxmarl'", specifier = ">=1.16" },
     { name = "six", marker = "extra == 'meal'", specifier = ">=1.16" },
     { name = "tfp-nightly", marker = "extra == 'meal'", specifier = "==0.26.0.dev20261030" },
     { name = "torch", marker = "extra == 'torch'", specifier = ">=2.8,<3" },
 ]
-provides-extras = ["cuda13", "training", "interop", "cpu-bridge", "marl", "jaxmarl", "meal", "metaworld", "morpheus", "mjx", "torch"]
+provides-extras = ["cuda13", "training", "interop", "cpu-bridge", "marl", "jaxmarl", "meal", "metaworld", "morpheus", "mjx", "torch", "render"]
 
 [package.metadata.requires-dev]
 dev = [
@@ -2026,6 +2031,7 @@ dev = [
     { name = "mujoco-mjx", specifier = "==3.3.0" },
     { name = "optax", specifier = ">=0.2.8,<0.3" },
     { name = "pettingzoo", specifier = ">=1.27,<1.28" },
+    { name = "pillow", specifier = ">=11,<14" },
     { name = "pyright", specifier = ">=1.1.414,<2" },
     { name = "pytest", specifier = ">=9.1,<10" },
     { name = "pytest-cov", specifier = ">=6,<8" },

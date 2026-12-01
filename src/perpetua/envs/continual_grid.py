@@ -11,6 +11,7 @@ import numpy as np
 from gymnasium import spaces
 from jax.typing import ArrayLike
 
+from perpetua import render as draw
 from perpetua.core import EnvInfo, Metadata, as_int
 
 __all__ = [
@@ -168,3 +169,10 @@ class ContinualGrid:
         """ContinualGrid has no state-side privileged fields; drift provides its own."""
         del state
         return {}
+
+    def render(self, state: GridState, params: GoalParams, *, cell: int = 16) -> jax.Array:
+        """Draw the goal and the agents: uint8 (size*cell + 1, size*cell + 1, 3)."""
+        image = draw.cells(
+            draw.board(self.size, cell), self._goal(params)[None], draw.GOAL, cell=cell
+        )
+        return draw.agents(image, state.positions, state.active, cell=cell)

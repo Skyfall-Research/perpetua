@@ -80,6 +80,7 @@ code is vendored.
 | `metaworld` | Meta-World 3.1.1, MuJoCo | `metaworld/MT1-v0`, Continual World presets |
 | `morpheus` | httpx | a live MORPHEUS deployment (the mock needs nothing) |
 | `torch` | PyTorch | `perpetua.torch_bridge` agents |
+| `render` | Pillow | GIF files from `pp.render.save` (PNG needs no extra) |
 
 **Which extras do I need?** For the quickstart, the Bean World, custom-drift,
 evaluation, reward-centering and custom-environment tutorials, `training`

@@ -30,6 +30,10 @@ three things:
 - **Privilege is opt-in.** The agent is not told when the world changed. An
   `Oracle` can expose that, and the choice is recorded with the results.
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Skyfall-Research/perpetua/main/docs/figures/continual-grid.gif" width="258" alt="An agent walks to an orange goal in a grid; the goal jumps to the opposite corner and the agent turns round">
+</p>
+
 **Status:** alpha. Perpetua is on PyPI as
 [`perpetua-rl`](https://pypi.org/project/perpetua-rl/), and the API may still
 change between releases. Perpetua is released under the [MIT licence](https://github.com/Skyfall-Research/perpetua/blob/main/LICENSE).
@@ -135,6 +139,9 @@ training loop, seeding, wrappers and PettingZoo's parallel and AEC APIs.
   bridge. See [training](https://github.com/Skyfall-Research/perpetua/blob/main/docs/training.md).
 - **Measurement:** streaming lifetime metrics, recovery, forgetting, regret,
   plasticity probes and IQM reporting. See [evaluation](https://github.com/Skyfall-Research/perpetua/blob/main/docs/evaluation.md).
+- **Rendering:** frames of the native worlds as a compiled function, and PNG or
+  GIF export of any segment of a lifetime. See
+  [rendering](https://skyfall-research.github.io/perpetua/api/rendering.html).
 - **Checkpoints:** atomic full-state checkpoints (world, drift, keys, metrics,
   learner) and exact segment replay.
 - **Adapters:** Gymnasium, PettingZoo and gymnax environments in, and Perpetua
