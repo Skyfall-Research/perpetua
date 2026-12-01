@@ -73,4 +73,4 @@ keep gymnax's own names, some of which have no version
 
 ## Version
 
-This is a pre-release (`0.0.1a0`). The API may still change before `0.1`.
+This is an alpha (`0.0.1a1`). The API may still change before `0.1`.

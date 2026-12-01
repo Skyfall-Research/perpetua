@@ -34,6 +34,18 @@ three things:
 [`perpetua-rl`](https://pypi.org/project/perpetua-rl/), and the API may still
 change between releases. Perpetua is released under the [MIT licence](https://github.com/Skyfall-Research/perpetua/blob/main/LICENSE).
 
+## Environments
+
+53 environments in six families, each a lifetime with drift. The
+[environment index](https://skyfall-research.github.io/perpetua/environments/index.html) lists them all.
+
+- [Native continual worlds](https://skyfall-research.github.io/perpetua/environments/families/native.html): worlds written for Perpetua in JAX, with a moving goal, changing affordances, agent-driven drift or an open-ended world.
+- [Multi-agent worlds](https://skyfall-research.github.io/perpetua/environments/families/multi-agent.html): interacting grids and particle tasks, where a partner's or an opponent's policy drifts.
+- [Classic and MuJoCo control](https://skyfall-research.github.io/perpetua/environments/families/control.html): gymnax control tasks and MuJoCo MJX models with drifting physics.
+- [MinAtar, bsuite and more](https://skyfall-research.github.io/perpetua/environments/families/gymnax.html): the rest of gymnax through one adapter.
+- [Continual benchmarks](https://skyfall-research.github.io/perpetua/environments/families/benchmarks.html): MEAL, Continual World, COOM, AgarCL and MORPHEUS under the lifetime API. None is vendored.
+- [CPU bridge](https://skyfall-research.github.io/perpetua/environments/families/cpu-bridge.html): batched C++ simulators through EnvPool, on Linux.
+
 ## Install
 
 Python 3.12 or 3.13.
@@ -115,10 +127,6 @@ training loop, seeding, wrappers and PettingZoo's parallel and AEC APIs.
 
 ## What's included
 
-- **53 environments in six families:** native continual worlds, multi-agent
-  worlds, gymnax and MuJoCo MJX control, MinAtar and bsuite, the continual
-  benchmarks MEAL, Continual World, COOM, AgarCL and MORPHEUS, and an EnvPool
-  CPU bridge. See the [environments](https://github.com/Skyfall-Research/perpetua/blob/main/docs/environments/index.md).
 - **Drift and task switching:** cyclic, random-walk, procedural and
   agent-driven drift, per-lifetime schedules, and several environments in one
   lifetime. See [lifetimes and drift](https://github.com/Skyfall-Research/perpetua/blob/main/docs/native-api.md) and
@@ -140,40 +148,31 @@ training loop, seeding, wrappers and PettingZoo's parallel and AEC APIs.
 
 On one NVIDIA H200 GPU, PPO on the JAX-native CartPole lifetime processes 21×
 as many environment steps per second as PyTorch PPO on one Gymnasium
-`AsyncVectorEnv` worker. With 128 lifetimes trained side by side under
-`jax.vmap` it processes 41–49× as many as that baseline with 128 workers (the
-range spans two measurements). This compares throughput: the 128 lifetimes are 128 independent learners, and the
-baseline is one learner with 128 environments. See
-[measured claims](https://github.com/Skyfall-Research/perpetua/blob/main/docs/measurement.md) for the setup, the other claims and
+`AsyncVectorEnv` worker. [Measured claims](https://github.com/Skyfall-Research/perpetua/blob/main/docs/measurement.md) has the
+setup, the comparison with 128 lifetimes side by side, the other claims and
 their limits.
 
 ## Documentation
 
-- [Installation](https://github.com/Skyfall-Research/perpetua/blob/main/docs/introduction/installation.md), [concepts](https://github.com/Skyfall-Research/perpetua/blob/main/docs/introduction/concepts.md)
-  and the [quickstart](https://github.com/Skyfall-Research/perpetua/blob/main/docs/tutorials/quickstart.md)
-- [Tutorials](https://github.com/Skyfall-Research/perpetua/blob/main/docs/tutorials/index.md)
-- [Environments](https://github.com/Skyfall-Research/perpetua/blob/main/docs/environments/index.md) and [benchmarks](https://github.com/Skyfall-Research/perpetua/blob/main/docs/presets/index.md)
-- [API reference](https://github.com/Skyfall-Research/perpetua/blob/main/docs/api/index.md)
+The documentation is at [skyfall-research.github.io/perpetua](https://skyfall-research.github.io/perpetua/).
 
-The docs are a Sphinx site built from `docs/`; see [contributing](https://github.com/Skyfall-Research/perpetua/blob/main/CONTRIBUTING.md)
-to build them.
+- [Installation](https://skyfall-research.github.io/perpetua/introduction/installation.html), [concepts](https://skyfall-research.github.io/perpetua/introduction/concepts.html)
+  and the [quickstart](https://skyfall-research.github.io/perpetua/tutorials/quickstart.html)
+- [Tutorials](https://skyfall-research.github.io/perpetua/tutorials/index.html)
+- [Environments](https://skyfall-research.github.io/perpetua/environments/index.html) and [benchmarks](https://skyfall-research.github.io/perpetua/presets/index.html)
+- [API reference](https://skyfall-research.github.io/perpetua/api/index.html)
+- [Stability](https://skyfall-research.github.io/perpetua/introduction/stability.html): what an alpha release may change
 
-## Slides
-
-[Perpetua: A Standard Interface for Continual Reinforcement Learning](https://github.com/Skyfall-Research/perpetua/blob/main/docs/slides/Perpetua_Framework.pdf)
-(PDF, 24 pages) is the proposal talk from September 2026: why continual RL needs
-its own interface, a survey of existing frameworks and benchmarks, the design
-principles, and the planned measurements. It was written before the library
-existed in its current form, so its API sketch, roadmap and "claims we will
-measure" are intentions, not results. The [documentation](https://github.com/Skyfall-Research/perpetua/blob/main/docs/introduction/concepts.md)
-and [measured claims](https://github.com/Skyfall-Research/perpetua/blob/main/docs/measurement.md) describe what Perpetua does today.
+The [proposal talk](https://github.com/Skyfall-Research/perpetua/blob/main/docs/slides/Perpetua_Framework.pdf) (PDF, September
+2026) gives the motivation. It predates the library, so its API sketch and
+planned measurements are intentions, not results.
 
 ## Contributing
 
 See [CONTRIBUTING.md](https://github.com/Skyfall-Research/perpetua/blob/main/CONTRIBUTING.md) for the engineering rules and the checks
 every change runs.
 
-## Acknowledgements and citation
+## Related libraries and acknowledgements
 
 Perpetua builds on other people's work, and we are grateful to the authors. The
 PPO learner is adapted from [PureJaxRL](https://github.com/luchris429/purejaxrl)
@@ -196,9 +195,22 @@ World benchmark, [COOM](https://github.com/TTomilin/COOM) and
 `BeanWorld-v0` is an original implementation in the style of
 [Jelly Bean World](https://github.com/eaplatanios/jelly-bean-world). These are
 optional dependencies and are not vendored; each keeps its own licence, listed in
-[THIRD_PARTY_NOTICES.md](https://github.com/Skyfall-Research/perpetua/blob/main/THIRD_PARTY_NOTICES.md). If you use Perpetua, please cite
-it and the benchmarks you run; [how to cite](https://github.com/Skyfall-Research/perpetua/blob/main/docs/introduction/citing.md) has the
-BibTeX and the list of papers.
+[THIRD_PARTY_NOTICES.md](https://github.com/Skyfall-Research/perpetua/blob/main/THIRD_PARTY_NOTICES.md).
+
+## Citation
+
+If you use Perpetua, please cite it and the benchmarks you run.
+[How to cite](https://github.com/Skyfall-Research/perpetua/blob/main/docs/introduction/citing.md) lists their papers.
+
+```bibtex
+@misc{perpetua,
+  title        = {Perpetua: Never-Ending, Changing Worlds for Continual Reinforcement Learning},
+  author       = {{Perpetua contributors}},
+  year         = {2026},
+  howpublished = {\url{https://github.com/Skyfall-Research/perpetua}},
+  note         = {Version 0.0.1a1}
+}
+```
 
 ## Licence
 

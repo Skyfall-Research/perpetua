@@ -4,7 +4,7 @@ from __future__ import annotations
 
 project = "Perpetua"
 author = "Perpetua contributors"
-release = "0.0.1a0"
+release = "0.0.1a1"
 
 extensions = [
     "myst_parser",
