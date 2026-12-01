@@ -289,7 +289,7 @@ not replace the installed EnvPool wheel or expose an async checkpoint API.
 
 ## Runtime and checkpoint limits
 
-EnvPool 1.2.7's installed API exposes no full simulator/RNG snapshot operation.
+EnvPool 1.2.8's installed API exposes no full simulator/RNG snapshot operation.
 The ordinary EnvPool bridge and unsupported Gymnasium environments declare
 `checkpointable=False`; saving a full lifetime fails before creating files.
 Supported Gymnasium CartPole and the optional headless EnvPool binding can resume
