@@ -8,7 +8,7 @@ If you use Perpetua in your research, please cite the software:
   author       = {{Perpetua contributors}},
   year         = {2026},
   howpublished = {\url{https://github.com/Skyfall-Research/perpetua}},
-  note         = {Version 0.0.1a0}
+  note         = {Version 0.0.1a1}
 }
 ```
 

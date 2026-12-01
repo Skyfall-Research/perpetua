@@ -617,6 +617,10 @@ class PPO:
         ``W_j = s_j + d_j * W_{j+1}`` along the inactive steps, starting from 0
         at the next active step or the rollout end, and is ``s_t`` when the
         next step is active.
+
+        Call this through ``jax.jit`` in a loop, as the runners do. Called
+        eagerly, every call compiles its inner loops again: on Linux about 200
+        eager calls exhausted the process's memory maps and crashed it.
         """
         hyperparameters = state.hyperparameters
         # A decision that spans k world ticks (compute-aware time) carries the

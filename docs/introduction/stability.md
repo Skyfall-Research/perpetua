@@ -21,7 +21,7 @@ visible and what to do about them.
 
 ## For an experiment you intend to report
 
-- Pin the exact version: `pip install "perpetua-rl==0.0.1a0"`.
+- Pin the exact version: `pip install "perpetua-rl==0.0.1a1"`.
 - Write `pp.reporting.provenance()` with every result
   (see [reproducibility](reproducibility.md#versions)).
 - Before comparing with numbers from another version, read the "Changes

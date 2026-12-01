@@ -1,10 +1,32 @@
 # Changelog
 
-Perpetua is pre-release (`0.0.1a0`): anything may change between revisions.
-This file lists changes that alter results, checkpoints or the public
-contract, so that a run can be compared with an earlier one.
+Perpetua is an alpha: anything may change between releases. This file lists
+changes that alter results, checkpoints or the public contract, so that a run
+can be compared with an earlier one.
 
-## Unreleased
+## 0.0.1a1 (2026-12-01)
+
+No change to results, checkpoints or the public API since 0.0.1a0.
+
+### Changed
+
+- The wheel and sdist carry `THIRD_PARTY_NOTICES.md` beside the licence.
+- The package metadata links the hosted documentation and this changelog.
+
+### Documentation
+
+- The README and the installation page install from PyPI. The README gains a
+  logo, badges, an environment list, an examples table, related libraries and
+  the citation.
+- New: a stability page, `examples/quickstart.ipynb` and `CITATION.cff`.
+- `PPO.update` says to call it through `jax.jit` in a long loop.
+- `CONTRIBUTING.md` says the macOS baselines are exact only on the machine
+  that recorded them.
+
+## 0.0.1a0 (2026-11-28)
+
+The first release. The entries below compare it with earlier revisions of the
+repository.
 
 ### Changes results
 

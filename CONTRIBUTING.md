@@ -27,7 +27,9 @@
 - `tests/test_baselines.py` compares short seeded runs with digests recorded
   from an earlier revision, one fixture per platform
   (`tests/fixtures/baselines-<sys.platform>-<machine>.json`, CPU, 32-bit):
-  exactly on macOS arm64, and on Linux x86_64 with booleans and integers exact
+  exactly on the Apple Silicon machine that recorded them (a hosted macOS
+  runner differed in the last digits of CNN cases, so CI compares on Linux
+  only), and on Linux x86_64 with booleans and integers exact
   and floats within the relative `LINUX_RTOL` (5e-5) plus an absolute 5e-7, about
   five times the spread measured between two CI runner CPUs. A platform without a fixture skips the comparison,
   except CI on Linux x86_64, where a missing fixture fails. If the test fails
@@ -159,7 +161,7 @@ publishing; no API token exists to store or leak. The distribution is
    `uv pip install --index-url https://test.pypi.org/simple/ --extra-index-url
    https://pypi.org/simple/ perpetua-rl` to try it.
 3. Publish a GitHub release whose tag is `v` followed by the version, such as
-   `v0.0.1a0`. The workflow refuses a tag that does not match, checks that
+   `v0.0.1a1`. The workflow refuses a tag that does not match, checks that
    the wheel records the tagged commit, publishes to TestPyPI (skipping files
    a manual run already uploaded) and then waits for a reviewer of the `pypi`
    environment to approve the PyPI upload.
