@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: If you use Perpetua, please cite it and the benchmarks you run.
+title: "Perpetua: Never-Ending, Changing Worlds for Continual Reinforcement Learning"
+type: software
+authors:
+  - name: Perpetua contributors
+version: 0.0.1a0
+date-released: "2026-11-28"
+license: MIT
+repository-code: https://github.com/Skyfall-Research/perpetua
+url: https://skyfall-research.github.io/perpetua/
+keywords:
+  - reinforcement learning
+  - continual learning
+  - non-stationarity
+  - JAX

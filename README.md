@@ -1,5 +1,12 @@
 # Perpetua
 
+[![PyPI](https://img.shields.io/pypi/v/perpetua-rl)](https://pypi.org/project/perpetua-rl/)
+[![Python](https://img.shields.io/pypi/pyversions/perpetua-rl)](https://pypi.org/project/perpetua-rl/)
+[![CI](https://github.com/Skyfall-Research/perpetua/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Skyfall-Research/perpetua/actions/workflows/ci.yml)
+[![Docs](https://img.shields.io/badge/docs-online-blue)](https://skyfall-research.github.io/perpetua/)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-green)](https://github.com/Skyfall-Research/perpetua/blob/main/LICENSE)
+[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Skyfall-Research/perpetua/blob/main/examples/quickstart.ipynb)
+
 Perpetua is a JAX library of **never-ending, changing worlds** for
 reinforcement learning research, and the tools to study agents that keep
 learning in them. It is for researchers working on continual RL,
@@ -32,8 +39,9 @@ python -c "import perpetua as pp; pp.testing.check_env(lambda: pp.make('Continua
 ```
 
 On macOS this needs Apple Silicon and an arm64 Python, because JAX publishes
-no Intel macOS wheels. CI runs on Linux only; the 0.0.1a0 release was also
-install-checked by hand on macOS, Windows and Linux arm64.
+no Intel macOS wheels. CI runs the tests on Linux and a smoke job on macOS;
+the 0.0.1a0 release was also install-checked once on Windows and Linux arm64
+([stability](https://github.com/Skyfall-Research/perpetua/blob/main/docs/introduction/stability.md)).
 
 To work on Perpetua itself, clone the repository and use
 [uv](https://docs.astral.sh/uv/):
@@ -65,6 +73,11 @@ This prints `1024` and the random policy's mean reward per tick, about 0.005:
 random moves rarely find the goal. The [quickstart](https://github.com/Skyfall-Research/perpetua/blob/main/docs/tutorials/quickstart.md)
 trains PPO through goal switches and measures recovery and forgetting, in about
 five seconds on a laptop CPU.
+
+![Reward per tick over a lifetime: it collapses at each goal switch and recovers](https://raw.githubusercontent.com/Skyfall-Research/perpetua/main/docs/figures/quickstart.svg)
+
+*The quickstart run: reward per tick, averaged over the last 256 ticks. The
+goal moves at the dashed lines.*
 
 ## Coming from Gymnasium or PettingZoo
 

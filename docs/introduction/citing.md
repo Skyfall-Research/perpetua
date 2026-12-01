@@ -12,7 +12,8 @@ If you use Perpetua in your research, please cite the software:
 }
 ```
 
-Replace the version with the one you used
+The repository's `CITATION.cff` holds the same record, which GitHub shows
+under "Cite this repository". Replace the version with the one you used
 (`python -c "import importlib.metadata as m; print(m.version('perpetua-rl'))"`),
 and give the source revision if you ran from a checkout
 (`pp.reporting.provenance()["revision"]`).

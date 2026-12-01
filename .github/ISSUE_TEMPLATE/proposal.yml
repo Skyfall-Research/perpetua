@@ -1,0 +1,28 @@
+name: Environment, drift or learner proposal
+description: Propose a new world, drift process, adapter, learner or metric.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What you propose
+      description: What it is and the research question it serves.
+    validations:
+      required: true
+  - type: textarea
+    id: drift
+    attributes:
+      label: What changes over the lifetime
+      description: For an environment or drift process, which parameters drift, and what the agent can and cannot observe about the change.
+  - type: textarea
+    id: upstream
+    attributes:
+      label: Upstream source and licence
+      description: If this wraps or reproduces existing work, link it and name its licence. Benchmarks are optional extras and are not vendored.
+  - type: dropdown
+    id: contribute
+    attributes:
+      label: Would you open a pull request for it?
+      options: ["Yes", "With guidance", "No"]
+    validations:
+      required: true
