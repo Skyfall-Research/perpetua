@@ -14,7 +14,7 @@ This environment is part of the [CPU bridge](families/cpu-bridge.md) family; its
 | Observation Values | `[0, 255]` |
 | Execution | `host` |
 | Checkpointable | no |
-| Backend | `envpool-atari-1.2.7` |
+| Backend | `envpool-atari-1.2.8` |
 | Default drift | `stationary` |
 | Driftable parameters | `reward_multiplier` |
 | Default drift field | `reward_multiplier` |
