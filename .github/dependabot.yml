@@ -40,6 +40,10 @@ updates:
       # with tfp-nightly above; they move as one set.
       - dependency-name: meal-bench
       - dependency-name: distrax
+      # The snapshot codec reads private MPE2 and PettingZoo state and accepts
+      # exactly the locked releases; they are moved by hand, with the codec.
+      - dependency-name: mpe2
+      - dependency-name: pettingzoo
       # JAX is capped below 0.12 on purpose (a 0.x minor release removes
       # APIs), and jaxlib has to match it. Patch releases still arrive.
       - dependency-name: jax
