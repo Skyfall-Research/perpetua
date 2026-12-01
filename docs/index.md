@@ -63,6 +63,7 @@ tutorials/quickstart
 usage/index
 introduction/choosing
 introduction/reproducibility
+introduction/stability
 introduction/design-notes
 introduction/faq
 introduction/citing

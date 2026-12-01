@@ -8,6 +8,7 @@ script describes itself with `--help`.
 
 | Script | What it shows |
 |---|---|
+| `quickstart.ipynb` | The quickstart tutorial as a notebook: a first lifetime, then PPO through goal switches. [Open in Colab](https://colab.research.google.com/github/Skyfall-Research/perpetua/blob/main/examples/quickstart.ipynb). |
 | `continual_grid.py` | Batched continuing worlds stepped by scripted agents; no learner. |
 | `train_ppo.py` | Continuing PPO on a small grid, with optional drift, checkpoint and resume. |
 | `train_dqn.py` | The same for DQN and IQL. |

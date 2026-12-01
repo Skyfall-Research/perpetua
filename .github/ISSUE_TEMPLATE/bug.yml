@@ -1,0 +1,37 @@
+name: Bug report
+description: Something raises, gives a wrong result or disagrees with the documentation.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you ran, what you expected and what you got. Include the full traceback if there is one.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Code to reproduce
+      description: The shortest script that shows the problem, with its seed.
+      render: python
+    validations:
+      required: true
+  - type: textarea
+    id: provenance
+    attributes:
+      label: Versions
+      description: Paste the output of `python -c "import perpetua as pp; print(pp.reporting.provenance())"`. It names the Perpetua version and revision, JAX, the backend, Python and the platform.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: accelerator
+    attributes:
+      label: Accelerator
+      description: CPU, or the GPU model and CUDA version.
+  - type: input
+    id: extras
+    attributes:
+      label: Extras installed
+      description: For example `training, interop`.
