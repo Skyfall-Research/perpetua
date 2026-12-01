@@ -55,6 +55,7 @@ morpheus = ["httpx>=0.28,<1"]
 mjx = ["mujoco-mjx==3.3.0", "mujoco==3.3.0"]
 torch = ["torch>=2.8,<3"]
 render = ["pillow>=11,<14"]
+tensorboard = ["tensorboardX>=2.6,<3"]
 
 [dependency-groups]
 dev = [
@@ -79,6 +80,7 @@ dev = [
     "pytest-split>=0.10,<1",
     "pytest-cov>=6,<8",
     "pillow>=11,<14",
+    "tensorboardX>=2.6,<3",
 ]
 # MEAL needs a nightly TensorFlow Probability. It is installed by default and
 # left out with `uv sync --no-group meal`, so a problem with it stops only MEAL.

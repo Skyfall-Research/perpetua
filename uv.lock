@@ -1940,6 +1940,9 @@ morpheus = [
 render = [
     { name = "pillow" },
 ]
+tensorboard = [
+    { name = "tensorboardx" },
+]
 torch = [
     { name = "torch" },
 ]
@@ -1971,6 +1974,7 @@ dev = [
     { name = "pytest-xdist" },
     { name = "ruff" },
     { name = "six" },
+    { name = "tensorboardx" },
 ]
 docs = [
     { name = "furo" },
@@ -2012,10 +2016,11 @@ requires-dist = [
     { name = "six", marker = "extra == 'interop'", specifier = ">=1.16" },
     { name = "six", marker = "extra == 'jaxmarl'", specifier = ">=1.16" },
     { name = "six", marker = "extra == 'meal'", specifier = ">=1.16" },
+    { name = "tensorboardx", marker = "extra == 'tensorboard'", specifier = ">=2.6,<3" },
     { name = "tfp-nightly", marker = "extra == 'meal'", specifier = "==0.26.0.dev20261030" },
     { name = "torch", marker = "extra == 'torch'", specifier = ">=2.8,<3" },
 ]
-provides-extras = ["cuda13", "training", "interop", "cpu-bridge", "marl", "jaxmarl", "meal", "metaworld", "morpheus", "mjx", "torch", "render"]
+provides-extras = ["cuda13", "training", "interop", "cpu-bridge", "marl", "jaxmarl", "meal", "metaworld", "morpheus", "mjx", "torch", "render", "tensorboard"]
 
 [package.metadata.requires-dev]
 dev = [
@@ -2040,6 +2045,7 @@ dev = [
     { name = "pytest-xdist", specifier = ">=3.6,<4" },
     { name = "ruff", specifier = ">=0.17,<0.18" },
     { name = "six", specifier = ">=1.16" },
+    { name = "tensorboardx", specifier = ">=2.6,<3" },
 ]
 docs = [
     { name = "furo", specifier = ">=2025.12.19" },

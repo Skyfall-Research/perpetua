@@ -81,6 +81,7 @@ code is vendored.
 | `morpheus` | httpx | a live MORPHEUS deployment (the mock needs nothing) |
 | `torch` | PyTorch | `perpetua.torch_bridge` agents |
 | `render` | Pillow | GIF files from `pp.render.save` (PNG needs no extra) |
+| `tensorboard` | tensorboardX | `pp.logs.TensorBoard` (JSON Lines and CSV need no extra) |
 
 **Which extras do I need?** For the quickstart, the Bean World, custom-drift,
 evaluation, reward-centering and custom-environment tutorials, `training`

@@ -21,6 +21,7 @@ def train(
     resume: Path | None = None,
     require_gpu: bool = False,
     progress: bool = False,
+    log: Path | None = None,
 ) -> dict[str, object]:
     """Run online updates; reward metrics accrue on the training lifetime itself."""
     if type(updates) is not int or updates < 1:
@@ -41,13 +42,20 @@ def train(
     state = trainer.init(seed=seed, window_size=1024)
     if resume is not None:
         state = pp.checkpoint.restore(resume, state, expected_metadata=trainer.metadata)
+    header = {"provenance": pp.reporting.provenance(), "metadata": dict(trainer.metadata)}
+    sink = None if log is None else pp.logs.JSONLines(log, header=header)
     for update in range(1, updates + 1):
         state = trainer(state)
         if not bool(state.healthy):
             raise RuntimeError("Non-finite PPO/lifetime state detected at an update boundary.")
+        if sink is not None:
+            row = pp.logs.scalars(state.lifetime.metrics, switches=True)
+            sink.write(state.updates.to_int(), {**row, "loss": state.statistics.loss})
         if progress and update % max(1, updates // 10) == 0:
             window = float(np.asarray(state.lifetime.metrics.window_mean).mean())
             print(f"update {update}/{updates}: windowed reward {window:.3f}", file=sys.stderr)
+    if sink is not None:
+        sink.close()
     if checkpoint is not None:
         pp.checkpoint.save(checkpoint, state, metadata=trainer.metadata)
     return {
@@ -85,6 +93,9 @@ def main() -> None:
     )
     parser.add_argument("--resume", type=Path, help="checkpoint directory to continue from")
     parser.add_argument(
+        "--log", type=Path, help="JSON Lines file to append one row of metrics to per update"
+    )
+    parser.add_argument(
         "--require-gpu", action="store_true", help="fail unless JAX is running on a GPU"
     )
     parser.add_argument(
@@ -99,6 +110,7 @@ def main() -> None:
         resume=args.resume,
         require_gpu=bool(args.require_gpu),
         progress=not args.quiet,
+        log=args.log,
     )
     print(json.dumps(report, indent=2))
 

@@ -139,6 +139,8 @@ training loop, seeding, wrappers and PettingZoo's parallel and AEC APIs.
   bridge. See [training](https://github.com/Skyfall-Research/perpetua/blob/main/docs/training.md).
 - **Measurement:** streaming lifetime metrics, recovery, forgetting, regret,
   plasticity probes and IQM reporting. See [evaluation](https://github.com/Skyfall-Research/perpetua/blob/main/docs/evaluation.md).
+- **Logging:** JSON Lines, CSV and TensorBoard sinks for a lifetime's metrics
+  while it runs. See [logs](https://skyfall-research.github.io/perpetua/api/logs.html).
 - **Rendering:** frames of the native worlds as a compiled function, and PNG or
   GIF export of any segment of a lifetime. See
   [rendering](https://skyfall-research.github.io/perpetua/api/rendering.html).
