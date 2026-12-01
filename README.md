@@ -1,6 +1,9 @@
-<p align="center"><img src="https://raw.githubusercontent.com/Skyfall-Research/perpetua/main/docs/figures/logo.svg" width="120" alt="Perpetua logo: a grid whose goal moves across three cells"></p>
-
-# Perpetua
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Skyfall-Research/perpetua/main/docs/figures/logo-wordmark-dark.svg">
+    <img src="https://raw.githubusercontent.com/Skyfall-Research/perpetua/main/docs/figures/logo-wordmark-light.svg" width="420" alt="Perpetua">
+  </picture>
+</p>
 
 [![PyPI](https://img.shields.io/pypi/v/perpetua-rl)](https://pypi.org/project/perpetua-rl/)
 [![Python](https://img.shields.io/pypi/pyversions/perpetua-rl)](https://pypi.org/project/perpetua-rl/)
