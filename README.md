@@ -79,6 +79,24 @@ five seconds on a laptop CPU.
 *The quickstart run: reward per tick, averaged over the last 256 ticks. The
 goal moves at the dashed lines.*
 
+## Examples
+
+The scripts live in [`examples/`](https://github.com/Skyfall-Research/perpetua/blob/main/examples/README.md) and run from a clone,
+for example `uv run python examples/train_ppo.py --drift cyclic`. Each describes
+its options with `--help`.
+
+| Level | Example | What it shows |
+|---|---|---|
+| Simple | [Quickstart notebook](https://github.com/Skyfall-Research/perpetua/blob/main/examples/quickstart.ipynb) ([Colab](https://colab.research.google.com/github/Skyfall-Research/perpetua/blob/main/examples/quickstart.ipynb)) | A first lifetime, then PPO through goal switches, with recovery and forgetting |
+| | [`continual_grid.py`](https://github.com/Skyfall-Research/perpetua/blob/main/examples/continual_grid.py) | Batched continuing worlds stepped by scripted agents; no learner |
+| | [`custom_env.py`](https://github.com/Skyfall-Research/perpetua/blob/main/examples/custom_env.py) | A minimal custom environment with hidden goal drift |
+| Intermediate | [`train_ppo.py`](https://github.com/Skyfall-Research/perpetua/blob/main/examples/train_ppo.py) | Continuing PPO on a small grid, with drift, checkpoint and resume |
+| | [`train_marl.py`](https://github.com/Skyfall-Research/perpetua/blob/main/examples/train_marl.py) | IPPO on interacting grids, JaxMARL MPE or a PettingZoo world |
+| | [Task switching](https://github.com/Skyfall-Research/perpetua/blob/main/docs/tutorials/task-switching.md) and [evaluation](https://github.com/Skyfall-Research/perpetua/blob/main/docs/tutorials/evaluation.md) tutorials | Several environments in one lifetime; measuring recovery and forgetting |
+| Advanced | [Continual World with SAC](https://github.com/Skyfall-Research/perpetua/blob/main/docs/tutorials/continual-world-sac.md) | SAC on robot-arm tasks from the Continual World benchmark, alternating in one lifetime |
+| | [`compute_ppo.py`](https://github.com/Skyfall-Research/perpetua/blob/main/examples/compute_ppo.py) | Compute-aware IPPO, where thinking time costs world time |
+| | [`compare_benchmarks.py`](https://github.com/Skyfall-Research/perpetua/blob/main/examples/compare_benchmarks.py) | One learner per action type across the continual benchmarks, scored with the same lifetime metrics |
+
 ## Coming from Gymnasium or PettingZoo
 
 | Gymnasium | Perpetua |
