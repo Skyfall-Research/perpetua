@@ -15,6 +15,10 @@ can be compared with an earlier one.
   PNG, animated for several frames, or a GIF with the new `render` extra
   (Pillow). An environment under `DriftEnv` draws by defining
   `render(self, state, params)`. Results and checkpoints are unchanged.
+- **`pp.logs`:** sinks that append one row of metrics per call between
+  chunks: `JSONLines`, `CSV`, `TensorBoard` (the new `tensorboard` extra) and
+  `Many`. `pp.logs.scalars` reads a row from a metrics carry.
+  `examples/train_ppo.py` takes `--log`.
 
 ## 0.0.1a1 (2026-12-01)
 

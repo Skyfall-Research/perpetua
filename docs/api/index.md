@@ -9,6 +9,7 @@ One page per concept: a short guide and example, then the reference.
 - [pp.spaces](spaces.md)
 - [pp.metrics, pp.evaluation, pp.reporting](metrics.md)
 - [pp.checkpoint](checkpoints.md)
+- [pp.logs](logs.md)
 - [pp.probes](probes.md)
 - [pp.render](rendering.md)
 - [pp.tuning](tuning.md)
@@ -28,6 +29,7 @@ runners
 spaces
 metrics
 checkpoints
+logs
 probes
 rendering
 tuning
