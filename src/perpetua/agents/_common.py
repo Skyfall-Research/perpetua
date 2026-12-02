@@ -68,6 +68,25 @@ def check_shrink_perturb(config: Any) -> None:
         )
 
 
+def check_normalization(config: Any) -> None:
+    """Validate a config's normalisation options against its other choices."""
+    for name in ("normalize_observations", "normalize_rewards"):
+        if type(getattr(config, name)) is not bool:
+            raise ValueError(f"{name} must be a boolean.")
+    set_floats(config, ("normalization_step_size",))
+    if not 0.0 <= config.normalization_step_size <= 1.0:
+        raise ValueError("normalization_step_size must be in [0, 1].")
+    if config.normalize_observations and config.torso == "cnn":
+        raise ValueError(
+            "normalize_observations is for vector observations; the CNN torso scales "
+            "pixels with pixel_scale."
+        )
+    if config.normalize_rewards and config.reward_centering:
+        raise ValueError(
+            "normalize_rewards and reward_centering are not supported together; choose one."
+        )
+
+
 def as_float32(leaf: Any) -> jax.Array:
     """Hyperparameter override leaf as a float32 array, like ``from_config`` makes."""
     return jnp.asarray(leaf, dtype=jnp.float32)
@@ -181,6 +200,119 @@ def weighted_mean(values: jax.Array, active: jax.Array) -> jax.Array:
     """The mean of ``values`` over active entries (0 when none is active)."""
     weights = active.astype(jnp.float32)
     return jnp.sum(values * weights) / jnp.maximum(jnp.sum(weights), 1.0)
+
+
+class Normalizer(NamedTuple):
+    """Running statistics a learner normalises observations and rewards with.
+
+    ``samples`` is the number of active samples seen. ``obs_mean`` and
+    ``obs_var`` have the shape of one observation, or are scalars when
+    observations are not normalised. ``returns`` (agent slots,) is each slot's
+    running discounted return; rewards are divided by the standard deviation
+    of that return, whose moments are ``return_mean`` and ``return_var``.
+    """
+
+    samples: jax.Array
+    obs_mean: jax.Array
+    obs_var: jax.Array
+    returns: jax.Array
+    return_mean: jax.Array
+    return_var: jax.Array
+
+
+NORMALIZED_LIMIT = 10.0
+_VARIANCE_FLOOR = 1e-8
+
+
+def init_normalizer(obs: jax.Array, *, observations: bool) -> Normalizer:
+    """Identity statistics for observations of shape (agent slots, ...)."""
+    shape = obs.shape[1:] if observations else ()
+    return Normalizer(
+        jnp.zeros((), dtype=jnp.float32),
+        jnp.zeros(shape, dtype=jnp.float32),
+        jnp.ones(shape, dtype=jnp.float32),
+        jnp.zeros(obs.shape[0], dtype=jnp.float32),
+        jnp.zeros((), dtype=jnp.float32),
+        jnp.ones((), dtype=jnp.float32),
+    )
+
+
+def normalized_observations(normalizer: Normalizer, obs: jax.Array) -> jax.Array:
+    """``(obs - mean) / std``, clipped to ``[-10, 10]``."""
+    scaled = (obs.astype(jnp.float32) - normalizer.obs_mean) / jnp.sqrt(
+        normalizer.obs_var + _VARIANCE_FLOOR
+    )
+    return jnp.clip(scaled, -NORMALIZED_LIMIT, NORMALIZED_LIMIT)
+
+
+def _blend(
+    mean: jax.Array, var: jax.Array, values: jax.Array, weights: jax.Array, rate: jax.Array
+) -> tuple[jax.Array, jax.Array]:
+    """Move ``mean`` and ``var`` a fraction ``rate`` towards a weighted batch's moments.
+
+    With ``rate = n / (count + n)`` the result is the mean and population
+    variance of everything seen so far.
+    """
+    weights = weights.reshape(weights.shape + (1,) * (values.ndim - weights.ndim))
+    total = jnp.maximum(jnp.sum(weights), 1.0)
+    batch_mean = jnp.sum(values * weights, axis=(0, 1)) / total
+    batch_var = jnp.sum(jnp.square(values - batch_mean) * weights, axis=(0, 1)) / total
+    shift = batch_mean - mean
+    return (
+        mean + rate * shift,
+        (1.0 - rate) * var + rate * batch_var + rate * (1.0 - rate) * jnp.square(shift),
+    )
+
+
+def advance_normalizer(
+    normalizer: Normalizer,
+    obs: jax.Array,
+    reward: jax.Array,
+    active: jax.Array,
+    discount: jax.Array,
+    *,
+    observations: bool,
+    rewards: bool,
+    step_size: float,
+) -> tuple[Normalizer, jax.Array]:
+    """Fold one rollout into the statistics and return its rewards, scaled.
+
+    Leading axes are (time, agent slots); only active entries count. Each
+    statistic moves by ``max(n / (samples + n), step_size)`` for a rollout with
+    ``n`` active samples: the average over everything seen while that is the
+    larger, an exponential average with ``step_size`` per update afterwards.
+    Rewards are divided by the standard deviation of the running discounted
+    return, including this rollout's, and clipped to ``[-10, 10]``; they are
+    returned unchanged without ``rewards``.
+    """
+    weights = active.astype(jnp.float32)
+    fresh = jnp.sum(weights)
+    samples = normalizer.samples + fresh
+    rate = jnp.where(fresh > 0, jnp.maximum(fresh / jnp.maximum(samples, 1.0), step_size), 0.0)
+    obs_mean, obs_var = normalizer.obs_mean, normalizer.obs_var
+    if observations:
+        obs_mean, obs_var = _blend(obs_mean, obs_var, obs.astype(jnp.float32), weights, rate)
+    returns, return_mean, return_var = (
+        normalizer.returns,
+        normalizer.return_mean,
+        normalizer.return_var,
+    )
+    scaled = reward
+    if rewards:
+
+        def accumulate(
+            running: jax.Array, tick: tuple[jax.Array, jax.Array, jax.Array]
+        ) -> tuple[jax.Array, jax.Array]:
+            value, on, factor = tick
+            running = jnp.where(on, factor * running + value, running)
+            return running, running
+
+        returns, history = jax.lax.scan(accumulate, returns, (reward, active, discount))
+        return_mean, return_var = _blend(return_mean, return_var, history, weights, rate)
+        scaled = jnp.clip(
+            reward / jnp.sqrt(return_var + _VARIANCE_FLOOR), -NORMALIZED_LIMIT, NORMALIZED_LIMIT
+        )
+    return Normalizer(samples, obs_mean, obs_var, returns, return_mean, return_var), scaled
 
 
 def advance_cursor(cursor: jax.Array, capacity: int) -> jax.Array:

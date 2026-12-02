@@ -169,6 +169,53 @@ when the policy is nearly deterministic (recomputing the noise from the action
 loses it to float32 rounding once the log standard deviation is below about
 -14).
 
+## Observation and reward normalisation
+
+`PPOConfig` accepts `normalize_observations=True` and `normalize_rewards=True`
+(both off by default), for `PPO` and `IPPO`. The learner then keeps running
+statistics in its state, `state.normalizer`, and they are saved and restored
+with it. IPPO keeps one set per agent.
+
+```python
+import perpetua as pp
+from perpetua.agents import PPO, PPOConfig, PPORunner
+
+env = pp.make("ContinualGrid-v0", size=3)
+config = PPOConfig(rollout_steps=32, normalize_observations=True, normalize_rewards=True)
+trainer = PPORunner(env, PPO(action_size=5, config=config))
+state = trainer(trainer.init(seed=0, window_size=32))
+print(float(state.agent.normalizer.samples))  # 32.0
+```
+
+- **Observations** enter the network as `(obs - mean) / std`, clipped to
+  `[-10, 10]`, with the mean and variance kept per feature. It is for vector
+  observations; the CNN torso scales pixels with `pixel_scale` and refuses it.
+- **Rewards** are divided by the standard deviation of the running discounted
+  return and clipped to `[-10, 10]`. They are not centred, so a reward keeps
+  its sign. The return is carried per agent slot across rollouts and is never
+  zeroed, because a lifetime has no episode end. Only the learner sees scaled
+  rewards: `metrics` still reports the environment's.
+- **When they move.** The statistics are updated once per `update`, from the
+  rollout's active ticks. That rollout is trained on with the statistics it
+  was collected under, and the new ones take effect from the next rollout.
+  Until the first update they are the identity.
+- **Drift.** By default each statistic is the average over everything the
+  learner has seen, so late in a long lifetime a change in the world moves it
+  very little. `normalization_step_size` sets a floor on how far one update
+  moves it: the statistics are the plain average until `n / samples` falls
+  below the floor (`n` is the rollout's active samples), and an exponential
+  average with that step per update afterwards. The default 0 never switches.
+
+`normalize_rewards` and `reward_centering` are refused together. DQN and SAC
+do not have these options. With the defaults nothing is applied and training
+is unchanged.
+
+Tests cover the statistics against the moments of every active sample, the
+step-size floor, that an update equals a plain update on the normalised
+rollout, that training with `normalize_rewards` does not depend on the reward
+scale, exact continuation from a checkpoint, and per-agent statistics for
+IPPO. Whether either option helps on a given task has not been measured here.
+
 ## Average reward: reward centering
 
 `PPOConfig`, `DQNConfig` and `SACConfig` accept `reward_centering=True`
