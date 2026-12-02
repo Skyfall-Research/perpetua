@@ -15,8 +15,8 @@ reward multiplier and change through [task switching](task-switching.md). Each
 
 ## MEAL (MIT)
 
-`meal-bench==0.3.1` is verified with Python 3.12, JAX 0.11.2, Flax 0.12.10,
-Optax 0.2.8 and JaxMARL 0.2.0. `distrax==0.1.9` uses the locked
+`meal-bench==0.3.1` is verified with Python 3.12, JAX 0.11.2, Flax 0.12.12,
+Optax 0.2.9 and JaxMARL 0.2.0. `distrax==0.1.9` uses the locked
 `tfp-nightly` build; an attempted downgrade to Distrax 0.1.5/stable TFP was
 reverted because that combination does not import under JAX 0.11. The pinned
 nightly is pinned exactly (`tfp-nightly==0.26.0.dev20261030`) so relocking

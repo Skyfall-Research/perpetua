@@ -229,3 +229,51 @@ def test_gif_without_pillow_names_the_extra(
     monkeypatch.setitem(sys.modules, "PIL", None)
     with pytest.raises(ImportError, match=r'pip install "perpetua-rl\[render\]"'):
         pp.render.save(tmp_path / "run.gif", np.zeros((4, 4, 3), dtype=np.uint8))
+
+
+@pytest.mark.parametrize(("fps", "milliseconds"), [(8, 120), (60, 20), (240, 20), (0.5, 2000)])
+def test_gif_frames_last_the_nearest_hundredths_and_never_under_two(
+    tmp_path: Path, fps: float, milliseconds: int
+) -> None:
+    rng = np.random.default_rng(0)
+    frames = rng.integers(0, 256, size=(3, 4, 4, 3), dtype=np.uint8)
+    pp.render.save(tmp_path / "run.gif", frames, fps=fps)
+    with cast(Any, Image.open(tmp_path / "run.gif")) as moving:
+        assert moving.n_frames == 3
+        for index in range(3):
+            moving.seek(index)
+            assert moving.info["duration"] == milliseconds
+
+
+def test_slow_animated_png_counts_whole_seconds_and_refuses_what_cannot_fit(
+    tmp_path: Path,
+) -> None:
+    frames = np.zeros((2, 4, 4, 3), dtype=np.uint8)
+    frames[1] = 255
+    pp.render.save(tmp_path / "slow.png", frames, fps=0.01)
+    with cast(Any, Image.open(tmp_path / "slow.png")) as moving:
+        assert moving.n_frames == 2
+        assert moving.info["duration"] == 100_000
+    with pytest.raises(ValueError, match="fps is too low for a PNG frame"):
+        pp.render.save(tmp_path / "never.png", frames, fps=1e-6)
+    assert not (tmp_path / "never.png").exists()
+
+
+def test_a_wrapper_around_a_world_without_render_is_refused_by_name() -> None:
+    inner: Any = pp.make("ContinualGrid-v0")
+
+    class Bare:
+        """The same world through the protocol alone, with no ``render``."""
+
+        def __getattr__(self, name: str) -> Any:
+            if name == "render":
+                raise AttributeError(name)
+            return getattr(inner, name)
+
+    exposed: Any = pp.Oracle(cast(Any, Bare()), expose=["task_id"])
+    state, _, _ = exposed.init(jax.random.key(0))
+    with pytest.raises(ValueError, match=r"ContinualGrid-v0 does not define render"):
+        pp.render.frame(exposed, state)
+    coded: Any = pp.OneHotObservation(exposed, field="task_id", size=2)
+    with pytest.raises(ValueError, match=r"ContinualGrid-v0 does not define render"):
+        pp.render.frame(coded, state)

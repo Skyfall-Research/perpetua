@@ -205,7 +205,8 @@ def weighted_mean(values: jax.Array, active: jax.Array) -> jax.Array:
 class Normalizer(NamedTuple):
     """Running statistics a learner normalises observations and rewards with.
 
-    ``samples`` is the number of active samples seen. ``obs_mean`` and
+    ``samples`` is the number of active samples seen, held in float32 and so
+    rounded beyond 2**24. ``obs_mean`` and
     ``obs_var`` have the shape of one observation, or are scalars when
     observations are not normalised. ``returns`` (agent slots,) is each slot's
     running discounted return; rewards are divided by the standard deviation

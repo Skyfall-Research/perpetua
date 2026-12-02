@@ -190,3 +190,41 @@ def test_a_logged_training_run_matches_the_carry_it_was_read_from(tmp_path: Path
         float(np.asarray(state.lifetime.metrics.mean).mean())
     )
     assert all(math.isfinite(row["reward/std"]) for row in rows)
+
+
+def test_csv_refuses_a_file_whose_last_row_was_cut_short(tmp_path: Path) -> None:
+    path = tmp_path / "run.csv"
+    with pp.logs.CSV(path) as sink:
+        sink.write(1, {"reward": 0.5, "ticks": 128})
+    path.write_text(path.read_text() + "2,0.2")
+    with pytest.raises(ValueError, match="does not end in a newline"):
+        pp.logs.CSV(path)
+    assert path.read_text().endswith("2,0.2")
+
+
+def test_json_lines_with_a_header_that_is_not_json_opens_nothing(tmp_path: Path) -> None:
+    path = tmp_path / "run.jsonl"
+    with pytest.raises(ValueError, match="Out of range float values"):
+        pp.logs.JSONLines(path, header={"rate": float("nan")})
+    assert not path.exists()
+
+
+def test_many_closes_every_sink_when_one_fails_to_close() -> None:
+    closed: list[str] = []
+
+    class Recorder:
+        def __init__(self, name: str, *, fails: bool = False) -> None:
+            self.name, self.fails = name, fails
+
+        def write(self, step: int, values: Any) -> None:
+            del step, values
+
+        def close(self) -> None:
+            closed.append(self.name)
+            if self.fails:
+                raise OSError("disk full")
+
+    sink = pp.logs.Many(Recorder("a", fails=True), Recorder("b"))
+    with pytest.raises(OSError, match="disk full"):
+        sink.close()
+    assert closed == ["a", "b"]
