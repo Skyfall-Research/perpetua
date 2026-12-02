@@ -20,6 +20,7 @@ __all__ = [
     "Params",
     "adam",
     "graft_top_layers",
+    "shrink_and_perturb",
 ]
 
 type Params = dict[str, Any]
@@ -149,3 +150,22 @@ def graft_top_layers(
         cast(Params, jax.tree.map_with_path(graft, fresh_params, params)),
         cast(optax.OptState, jax.tree.map_with_path(graft, fresh_opt_state, opt_state)),
     )
+
+
+def shrink_and_perturb(
+    params: Params, fresh_params: Params, shrink: float, perturb: float
+) -> Params:
+    """``shrink * params + perturb * fresh_params`` on every leaf (Ash and Adams, 2020).
+
+    ``fresh_params`` is a new initialization with the same structure, so the
+    perturbation has the scale each layer was initialized with: biases, which
+    start at zero, are only shrunk. ``shrink=1`` with ``perturb=0`` returns
+    ``params`` unchanged.
+    """
+    if shrink == 1.0 and perturb == 0.0:
+        return params
+
+    def blend(old: jax.Array, new: jax.Array) -> jax.Array:
+        return shrink * old + perturb * new
+
+    return cast(Params, jax.tree.map(blend, params, fresh_params))

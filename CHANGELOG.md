@@ -6,7 +6,19 @@ can be compared with an earlier one.
 
 ## Unreleased
 
+### Changes checkpoints
+
+- **PPO, DQN and SAC configs** have two new fields, `shrink` and `perturb`.
+  A checkpoint records its learner's config, so a learner checkpoint written
+  by 0.0.1a1 or earlier does not restore. Results are unchanged: with the
+  defaults a run is bit-identical.
+
 ### Added
+
+- **Shrink and perturb:** `shrink` and `perturb` on `PPOConfig`, `DQNConfig`
+  and `SACConfig` make the `reset_interval` event blend every parameter with
+  a fresh initialization, `shrink * value + perturb * fresh`, in place of the
+  layer reset (`reset_last_layers=0`).
 
 - **`pp.render`:** `env.render(state)` draws a state as uint8
   `(height, width, 3)` on the seven native worlds, as a pure function that

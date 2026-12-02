@@ -29,6 +29,7 @@ from perpetua.agents._common import (
     advance_cursor,
     as_float32,
     bridge_step,
+    check_shrink_perturb,
     checked_hyperparameters,
     compile_chunk,
     init_bridge,
@@ -39,7 +40,13 @@ from perpetua.agents._common import (
     training_health,
     weighted_mean,
 )
-from perpetua.agents.plasticity import Params, adam, crelu, graft_top_layers
+from perpetua.agents.plasticity import (
+    Params,
+    adam,
+    crelu,
+    graft_top_layers,
+    shrink_and_perturb,
+)
 from perpetua.core import Clock, Environment, Info, JSONValue, as_int
 
 __all__ = [
@@ -124,6 +131,8 @@ class SACConfig:
     update_after: int = 0
     mask_respawns: bool = False
     kernel_init: SACKernelInit = "orthogonal"
+    shrink: float = 1.0
+    perturb: float = 0.0
 
     def __post_init__(self) -> None:
         for name in (
@@ -196,6 +205,7 @@ class SACConfig:
             raise ValueError("Learning rate and maximum gradient norm must be positive.")
         if self.l2_coefficient < 0:
             raise ValueError("l2_coefficient must be nonnegative.")
+        check_shrink_perturb(self)
         if not 0 <= self.gamma <= 1:
             raise ValueError("Gamma must be in [0, 1].")
         if not 0 < self.tau <= 1:
@@ -988,6 +998,12 @@ class SAC:
                     fresh.opt_state.q2,
                     count,
                 )
+                shrink, perturb = self.config.shrink, self.config.perturb
+                actor = shrink_and_perturb(actor, fresh.params.actor, shrink, perturb)
+                q1 = shrink_and_perturb(q1, fresh.params.q1, shrink, perturb)
+                q2 = shrink_and_perturb(q2, fresh.params.q2, shrink, perturb)
+                q1_target = shrink_and_perturb(q1_target, fresh.params.q1_target, shrink, perturb)
+                q2_target = shrink_and_perturb(q2_target, fresh.params.q2_target, shrink, perturb)
                 return SACState(
                     SACParams(actor, q1, q2, q1_target, q2_target),
                     SACOptimizerState(actor_opt, q1_opt, q2_opt, agent.opt_state.alpha),

@@ -61,9 +61,20 @@ trainer = DQNRunner(env, DQN(action_size=5, config=config))
   bootstrapping does not immediately fight the reset; SAC grafts the actor,
   both online critics and their target copies (this reset never touches the
   temperature). IQL carries a per-slot reset age, like IPPO.
+- `shrink` and `perturb` turn the scheduled event into shrink and perturb
+  (Ash and Adams, 2020): every parameter becomes
+  `shrink * value + perturb * fresh`, where `fresh` is a new initialization
+  of the same network. It acts on the whole network, a CNN torso included,
+  and leaves the optimizer state alone. It replaces the layer reset, so set
+  `reset_last_layers=0` with it, as in
+  `PPOConfig(reset_interval=16, reset_last_layers=0, shrink=0.8, perturb=0.01)`.
+  Biases start at zero, so they are only shrunk. DQN applies the same blend
+  to its target network, and SAC to the actor, both critics and their target
+  copies. The defaults (`shrink=1`, `perturb=0`) change nothing.
 
 Mechanism tests cover the CReLU transform, exact layer grafting (parameters
-and Adam moments), the schedule boundary, IPPO/IQL per-slot reset ages and
+and Adam moments), shrink and perturb on all three learners, the schedule
+boundary, IPPO/IQL per-slot reset ages and
 exact checkpoint continuation with all options enabled. Whether they reduce
 loss of plasticity over very long lifetimes has not been measured here; the
 dormant-unit and effective-rank probes in [evaluation](evaluation.md) are the
