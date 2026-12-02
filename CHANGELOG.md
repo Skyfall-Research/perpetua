@@ -12,9 +12,17 @@ can be compared with an earlier one.
   A checkpoint records its learner's config, so a learner checkpoint written
   by 0.0.1a1 or earlier does not restore. Results are unchanged: with the
   defaults a run is bit-identical.
+- **`PPOState`** has a new field, `normalizer`, and `PPOConfig` three new
+  fields (below), so a PPO or IPPO checkpoint written before this change does
+  not restore. Results with the defaults are unchanged.
 
 ### Added
 
+- **Running normalisation for PPO and IPPO:** `normalize_observations` and
+  `normalize_rewards` on `PPOConfig` keep running statistics in the learner
+  state. Observations are standardised per feature; rewards are divided by
+  the standard deviation of the running discounted return.
+  `normalization_step_size` keeps the statistics moving late in a lifetime.
 - **Shrink and perturb:** `shrink` and `perturb` on `PPOConfig`, `DQNConfig`
   and `SACConfig` make the `reset_interval` event blend every parameter with
   a fresh initialization, `shrink * value + perturb * fresh`, in place of the

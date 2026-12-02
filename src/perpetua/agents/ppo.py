@@ -24,14 +24,19 @@ from jax.typing import ArrayLike
 
 from perpetua import compute, metrics, probes, runtime
 from perpetua.agents._common import (
+    Normalizer,
+    advance_normalizer,
     as_float32,
     check_discrete_actions,
     check_environment_pixel_scale,
+    check_normalization,
     check_shrink_perturb,
     check_torso_observations,
     checked_hyperparameters,
     compile_chunk,
+    init_normalizer,
     l2_regularized,
+    normalized_observations,
     periodic_reset,
     runner_metadata,
     set_floats,
@@ -109,6 +114,9 @@ class PPOConfig:
     pixel_scale: float | None = None
     shrink: float = 1.0
     perturb: float = 0.0
+    normalize_observations: bool = False
+    normalize_rewards: bool = False
+    normalization_step_size: float = 0.0
 
     def __post_init__(self) -> None:
         if self.torso not in {"mlp", "cnn"}:
@@ -173,6 +181,7 @@ class PPOConfig:
         if self.l2_coefficient < 0:
             raise ValueError("l2_coefficient must be nonnegative.")
         check_shrink_perturb(self)
+        check_normalization(self)
 
 
 class ActorCritic(nn.Module):
@@ -294,6 +303,9 @@ class PPOState(NamedTuple):
     ``reset_age`` counts ``update`` calls (one per rollout) since the last
     periodic top-layer reset.
     ``hyperparameters`` carries the continuous knobs as traced scalars.
+    ``normalizer`` holds the running observation and reward statistics; it
+    stays at its initial values unless ``normalize_observations`` or
+    ``normalize_rewards`` is set.
     """
 
     params: Params
@@ -302,6 +314,7 @@ class PPOState(NamedTuple):
     reset_age: jax.Array
     hyperparameters: PPOHyperparameters
     reward_rate: jax.Array
+    normalizer: Normalizer
 
 
 def reset_state_layers(state: PPOState, fresh: PPOState, count: int) -> PPOState:
@@ -321,6 +334,7 @@ def reset_state_layers(state: PPOState, fresh: PPOState, count: int) -> PPOState
         jnp.int32(0),
         state.hyperparameters,
         state.reward_rate,
+        state.normalizer,
     )
 
 
@@ -518,11 +532,19 @@ class PPO:
             jnp.int32(0),
             resolved,
             jnp.zeros((), dtype=jnp.float32),
+            init_normalizer(obs, observations=self.config.normalize_observations),
         )
 
     def evaluate(self, state: PPOState, obs: jax.Array) -> tuple[jax.Array, jax.Array]:
         """Return logits/value without sampling or consuming RNG."""
-        return cast(tuple[jax.Array, jax.Array], self.network.apply(state.params, obs))
+        return cast(
+            tuple[jax.Array, jax.Array], self.network.apply(state.params, self._inputs(state, obs))
+        )
+
+    def _inputs(self, state: PPOState, obs: jax.Array) -> jax.Array:
+        if not self.config.normalize_observations:
+            return obs
+        return normalized_observations(state.normalizer, obs)
 
     def probe(
         self,
@@ -540,7 +562,7 @@ class PPO:
         """
         logits, value, actor_hidden, critic_hidden = cast(
             tuple[jax.Array, jax.Array, jax.Array, jax.Array],
-            self.network.apply(state.params, obs, probe=True),
+            self.network.apply(state.params, self._inputs(state, obs), probe=True),
         )
         del logits, value
         return {
@@ -633,6 +655,23 @@ class PPO:
         eager calls exhausted the process's memory maps and crashed it.
         """
         hyperparameters = state.hyperparameters
+        # The rollout is trained on with the statistics it was collected
+        # under; the statistics that include it take effect afterwards.
+        normalizer = state.normalizer
+        if self.config.normalize_observations or self.config.normalize_rewards:
+            normalizer, scaled = advance_normalizer(
+                normalizer,
+                rollout.obs,
+                rollout.reward,
+                rollout.active,
+                jnp.power(hyperparameters.gamma, rollout.elapsed_ticks.astype(jnp.float32))
+                if rollout.elapsed_ticks is not None
+                else jnp.full_like(rollout.reward, hyperparameters.gamma),
+                observations=self.config.normalize_observations,
+                rewards=self.config.normalize_rewards,
+                step_size=self.config.normalization_step_size,
+            )
+            rollout = rollout._replace(obs=self._inputs(state, rollout.obs), reward=scaled)
         # A decision that spans k world ticks (compute-aware time) carries the
         # discounted sum of k tick rewards, so centering removes the average
         # reward once per tick: rate * (1 - gamma**k) / (1 - gamma), or rate * k
@@ -740,6 +779,7 @@ class PPO:
                     state.reset_age,
                     state.hyperparameters,
                     rate,
+                    state.normalizer,
                 )
 
             def unchanged(state: PPOState) -> PPOState:
@@ -794,6 +834,7 @@ class PPO:
                     jnp.int32(0),
                     state.hyperparameters,
                     state.reward_rate,
+                    state.normalizer,
                 )
                 reset = reset_state_layers(state, fresh, self.config.reset_last_layers)
                 return reset._replace(
@@ -803,7 +844,7 @@ class PPO:
                 )
 
             state = periodic_reset(state, self.config.reset_interval, perform_reset)
-        return state, key, statistics
+        return state._replace(normalizer=normalizer), key, statistics
 
 
 class IPPO:
