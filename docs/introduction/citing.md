@@ -5,7 +5,7 @@ If you use Perpetua in your research, please cite the software:
 ```bibtex
 @misc{perpetua,
   title        = {Perpetua: Never-Ending, Changing Worlds for Continual Reinforcement Learning},
-  author       = {{Perpetua contributors}},
+  author       = {{SkyfallAI-Research}},
   year         = {2026},
   howpublished = {\url{https://github.com/Skyfall-Research/perpetua}},
   note         = {Version 0.0.1a1}
