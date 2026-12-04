@@ -68,7 +68,8 @@ trainer = DQNRunner(env, DQN(action_size=5, config=config))
   and leaves the optimizer state alone. It replaces the layer reset, so set
   `reset_last_layers=0` with it, as in
   `PPOConfig(reset_interval=16, reset_last_layers=0, shrink=0.8, perturb=0.01)`.
-  Biases start at zero, so they are only shrunk. DQN applies the same blend
+  Biases start at zero, so they are only shrunk; a `LayerNorm` (SAC with
+  `layer_norm=True`) is left as it is. DQN applies the same blend
   to its target network, and SAC to the actor, both critics and their target
   copies. The defaults (`shrink=1`, `perturb=0`) change nothing.
 

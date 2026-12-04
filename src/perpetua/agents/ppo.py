@@ -726,7 +726,7 @@ class PPO:
             td = centered + discounts * next_values - rollout.value
             # Per-tick TD error, so the rate stays an average reward per tick.
             rate = state.reward_rate + hyperparameters.centering_step_size * weighted_mean(
-                td / spans, rollout.active
+                td / jnp.where(rollout.active, spans, 1.0), rollout.active
             )
         else:
             rate = state.reward_rate

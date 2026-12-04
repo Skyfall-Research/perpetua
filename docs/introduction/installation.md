@@ -57,8 +57,8 @@ uv sync --locked --python cpython-3.12-macos-aarch64-none
 ```
 
 `python -c "import platform; print(platform.machine())"` prints `arm64` for
-a suitable interpreter. macOS is checked by hand, not in CI: every automated
-job runs on Linux. JAX runs on the CPU there, and EnvPool (`cpu-bridge`) and
+a suitable interpreter. CI runs one smoke job on macOS; the full suite is
+checked there by hand. JAX runs on the CPU there, and EnvPool (`cpu-bridge`) and
 `cuda13` are Linux-only.
 
 ## Extras

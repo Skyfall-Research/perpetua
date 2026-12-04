@@ -156,3 +156,15 @@ def test_measured_replay_preserves_optimizer_kernel_partition_after_full_buffer(
     measured, trace = runner.measure(before)
     assert measured.training.updates.to_int() == 1
     assert_same(measured, runner(before, trace))
+
+
+def test_an_empty_rollout_is_float32_under_x64() -> None:
+    from perpetua.agents.compute_ppo import _empty_rollout  # pyright: ignore[reportPrivateUsage]
+
+    with jax.enable_x64(True):
+        empty = _empty_rollout(jnp.zeros((2, 3), jnp.float32), jnp.zeros((2, 5), jnp.bool_), 4)
+    assert [str(leaf.dtype) for leaf in (empty.value, empty.reward, empty.log_prob)] == [
+        "float32",
+        "float32",
+        "float32",
+    ]

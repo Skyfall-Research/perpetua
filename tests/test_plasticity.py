@@ -714,3 +714,23 @@ def test_scheduled_event_shrinks_and_perturbs_the_whole_network(kind: str) -> No
         moved = max(moved, float(jnp.max(jnp.abs(one - before))))
     assert moved > 1e-3
     assert any(float(jnp.max(jnp.abs(leaf))) > 0 for leaf in plain)
+
+
+def test_shrink_and_perturb_leaves_a_layer_norm_as_it_is() -> None:
+    from perpetua.agents.plasticity import shrink_and_perturb
+
+    def network(kernel: float, scale: float, bias: float) -> Any:
+        return {
+            "params": {
+                "Dense_0": {"kernel": jnp.full((2, 3), kernel)},
+                "LayerNorm_0": {"scale": jnp.full(3, scale), "bias": jnp.full(3, bias)},
+            }
+        }
+
+    blended, fresh = network(1.0, 1.0, 0.5), network(2.0, 1.0, 0.0)
+    for _ in range(10):
+        blended = shrink_and_perturb(blended, fresh, 0.8, 0.01)
+    # Blending the scale would take it from 1 to 0.15 here.
+    np.testing.assert_array_equal(blended["params"]["LayerNorm_0"]["scale"], 1.0)
+    np.testing.assert_array_equal(blended["params"]["LayerNorm_0"]["bias"], 0.5)
+    assert float(blended["params"]["Dense_0"]["kernel"][0, 0]) < 0.25

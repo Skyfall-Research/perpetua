@@ -372,3 +372,11 @@ def test_torch_ppo_advantages_are_unchanged_when_every_tick_is_active() -> None:
     np.testing.assert_array_equal(advantages.numpy(), expected.numpy())
     np.testing.assert_array_equal(returns.numpy(), (expected + values).numpy())
     assert set(agent.update(rollout)) == {"loss", "policy_loss", "value_loss", "entropy"}
+
+
+@pytest.mark.parametrize("field", ["epochs", "minibatches"])
+def test_torch_ppo_config_refuses_no_epochs_or_minibatches(field: str) -> None:
+    from perpetua.torch_bridge import TorchPPOConfig
+
+    with pytest.raises(ValueError, match="epochs >= 1 and minibatches >= 1"):
+        TorchPPOConfig(**{field: 0})

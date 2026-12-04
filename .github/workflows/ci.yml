@@ -219,8 +219,9 @@ jobs:
           from pathlib import Path
           import subprocess
           wheel = next(Path('dist').glob('*.whl'))
-          subprocess.run(['uv', 'pip', 'install', '--python', '.wheel-test/bin/python', f'{wheel}[training,interop,cpu-bridge,marl,jaxmarl,mjx]'], check=True)
+          subprocess.run(['uv', 'pip', 'install', '--python', '.wheel-test/bin/python', f'{wheel}[training,interop,cpu-bridge,marl,jaxmarl,mjx,render,tensorboard]'], check=True)
           PY
+          .wheel-test/bin/python -I -c "import PIL, tensorboardX"
           .wheel-test/bin/python -I -c "import jax, perpetua as pp; env = pp.make('mjx/Pendulum-v0'); env.init(jax.random.key(0))"
           .wheel-test/bin/python -I examples/train_ppo.py --updates 2 --checkpoint .wheel-test/checkpoint
           .wheel-test/bin/python -I examples/train_ppo.py --updates 1 --resume .wheel-test/checkpoint

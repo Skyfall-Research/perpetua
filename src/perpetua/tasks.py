@@ -123,6 +123,14 @@ class TaskSwitch:
             cast(Any, env).metadata.get("execution") == "host" for env in envs
         ):
             raise ValueError("Task switching requires functional JAX environments, not host lifts.")
+        if on_switch == "restart" and any(
+            cast(Any, env).metadata.get("forkable") is False for env in envs
+        ):
+            raise ValueError(
+                "on_switch='restart' initialises a task again when it is entered, and a task "
+                "that cannot fork (a compiled simulator bridge) starts only once; use "
+                "on_switch='resume'."
+            )
         action_spaces = [cast(Any, env).action_space for env in envs]
         # Continuous tasks (host lifts, or simulators run through the compiled
         # bridge) must share one action box; discrete tasks are padded.

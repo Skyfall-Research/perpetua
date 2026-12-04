@@ -159,13 +159,17 @@ def shrink_and_perturb(
 
     ``fresh_params`` is a new initialization with the same structure, so the
     perturbation has the scale each layer was initialized with: biases, which
-    start at zero, are only shrunk. ``shrink=1`` with ``perturb=0`` returns
-    ``params`` unchanged.
+    start at zero, are only shrunk. A ``LayerNorm`` is left as it is: its scale
+    starts at one, so blending would pull it toward ``perturb / (1 - shrink)``
+    over repeated events. ``shrink=1`` with ``perturb=0`` returns ``params``
+    unchanged.
     """
     if shrink == 1.0 and perturb == 0.0:
         return params
 
-    def blend(old: jax.Array, new: jax.Array) -> jax.Array:
+    def blend(path: tuple[Any, ...], old: jax.Array, new: jax.Array) -> jax.Array:
+        if any(str(getattr(key, "key", "")).startswith("LayerNorm_") for key in path):
+            return old
         return shrink * old + perturb * new
 
-    return cast(Params, jax.tree.map(blend, params, fresh_params))
+    return cast(Params, jax.tree.map_with_path(blend, params, fresh_params))

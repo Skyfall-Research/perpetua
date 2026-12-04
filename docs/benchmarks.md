@@ -52,7 +52,7 @@ available because these are functional JAX environments.
 ## Continual World / Meta-World (MIT; MuJoCo Apache-2.0)
 
 Farama Meta-World 3.1.1 and MuJoCo 3.3.0 are verified on macOS (by hand; CI
-runs on Linux only) and Linux with Gymnasium 1.4.0. The original Continual World repository has no visible licence,
+does not run them there) and Linux with Gymnasium 1.4.0. The original Continual World repository has no visible licence,
 so no code from it is used. The published CW10 order is mapped to current v3
 task names; CW20 is that order repeated twice. This preserves the published
 sequence, not numerical equivalence to the old v1 implementations.

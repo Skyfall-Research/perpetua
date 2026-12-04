@@ -329,6 +329,13 @@ class TorchPPOConfig:
     epochs: int = 4
     minibatches: int = 4
 
+    def __post_init__(self) -> None:
+        if self.epochs < 1 or self.minibatches < 1:
+            raise ValueError(
+                "TorchPPOConfig needs epochs >= 1 and minibatches >= 1. "
+                f"Got epochs={self.epochs}, minibatches={self.minibatches}."
+            )
+
 
 class TorchPPO:
     """Continuing PPO in PyTorch for discrete per-slot actions.

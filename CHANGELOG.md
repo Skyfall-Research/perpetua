@@ -26,7 +26,7 @@ can be compared with an earlier one.
 - **Shrink and perturb:** `shrink` and `perturb` on `PPOConfig`, `DQNConfig`
   and `SACConfig` make the `reset_interval` event blend every parameter with
   a fresh initialization, `shrink * value + perturb * fresh`, in place of the
-  layer reset (`reset_last_layers=0`).
+  layer reset (`reset_last_layers=0`). A `LayerNorm` is left as it is.
 
 - **`pp.render`:** `env.render(state)` draws a state as uint8
   `(height, width, 3)` on the seven native worlds, as a pure function that
@@ -39,6 +39,24 @@ can be compared with an earlier one.
   chunks: `JSONLines`, `CSV`, `TensorBoard` (the new `tensorboard` extra) and
   `Many`. `pp.logs.scalars` reads a row from a metrics carry.
   `examples/train_ppo.py` takes `--log`.
+
+### Fixed
+
+- **`DQNRunner` and `SACRunner` with `donate=True` under `jax.vmap`:** a batch
+  of lifetimes built by a vmapped `init` raised "Attempt to donate the same
+  buffer twice", because the target networks shared their buffers with the
+  online ones. Each now owns its buffers; values are unchanged.
+- **`pp.tasks.switch(..., on_switch="restart")` over a compiled simulator
+  bridge** is refused when the switch is built. It used to raise on the first
+  step.
+- **`ComputePPORunner.init`** works with `jax_enable_x64`.
+- **PPO reward centering:** an inactive tick with no elapsed time in a rollout
+  passed straight to `PPO.update` no longer turns `reward_rate` into NaN.
+- **`TorchPPOConfig`** refuses `epochs` or `minibatches` below 1.
+- **`pp.presets.switching_minatar`, `pp.presets.meal_sequence` and the MORPHEUS
+  HTTP client** name the extra to install when its package is missing.
+- **`MorpheusLifetime`** checks `reward=` before it opens a connection.
+- An EnvPool backend can be closed twice.
 
 ## 0.0.1a1 (2026-12-01)
 

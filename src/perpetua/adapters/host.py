@@ -754,6 +754,7 @@ class _EnvPoolBackend:
         if self.pool is not None:
             self.pool.close()
             self.pool = None
+            self.pool = None
 
     def snapshot(self) -> EnvPoolSnapshot:
         if not self.checkpointable:
@@ -896,6 +897,7 @@ class _EnvPoolAtariBackend:
     def close(self) -> None:
         if self.pool is not None:
             self.pool.close()
+            self.pool = None
 
 
 class EnvPoolAtari(CPULifetime):

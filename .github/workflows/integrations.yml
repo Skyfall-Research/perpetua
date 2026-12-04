@@ -3,7 +3,30 @@ name: Native benchmark runtimes
 # not build. This workflow builds them (cached by their pinned commits and
 # setup modules) and runs their tests across Linux releases and architectures.
 on:
+  # Feature branches run through their pull request, not on every push.
   push:
+    branches: [main]
+    paths:
+      - 'src/perpetua/adapters/agarcl*.py'
+      - 'src/perpetua/adapters/coom*.py'
+      - 'src/perpetua/adapters/worker.py'
+      - 'src/perpetua/adapters/host.py'
+      - 'src/perpetua/adapters/bridge.py'
+      - 'tests/test_compiled_bridge.py'
+      - 'scripts/setup_agarcl.py'
+      - 'scripts/setup_coom.py'
+      - 'scripts/soak.py'
+      - 'tests/test_agarcl.py'
+      - 'tests/test_coom.py'
+      - 'tests/test_worker.py'
+      - 'tests/test_runtime_setup.py'
+      - 'tests/test_environment_docs.py'
+      - 'scripts/generate_env_docs.py'
+      - 'scripts/env_content.py'
+      - 'docs/environments/agarcl-*.md'
+      - 'docs/environments/coom-*.md'
+      - '.github/workflows/integrations.yml'
+  pull_request:
     paths:
       - 'src/perpetua/adapters/agarcl*.py'
       - 'src/perpetua/adapters/coom*.py'
@@ -106,7 +129,7 @@ jobs:
     # MEAL's distribution dependency needs tfp-nightly: stable
     # tensorflow-probability 0.25.0 calls jax.interpreters.xla.pytype_aval_mappings,
     # which JAX 0.11 removed. This fails (deliberately) once a stable release works.
-    if: github.event_name != 'push'
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:

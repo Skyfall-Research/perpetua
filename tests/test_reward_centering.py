@@ -388,3 +388,14 @@ def test_rate_matches_the_one_step_td_error_when_every_slot_is_active() -> None:
     td = rewards - 0.25 + 0.9 * next_values - values
     expected = 0.25 + float(state.hyperparameters.centering_step_size) * float(jnp.mean(td))
     np.testing.assert_allclose(float(updated.reward_rate), expected, rtol=1e-6)
+
+
+def test_ppo_reward_rate_stays_finite_for_an_inactive_tick_of_no_elapsed_time() -> None:
+    agent = PPO(action_size=3, config=PPOConfig(reward_centering=True, epochs=1, minibatches=1))
+    state = agent.init(jnp.zeros((1, 3)), jax.random.key(0))
+    steps = rollout(1.0)
+    active = steps.active.at[-1].set(False)
+    elapsed = jnp.ones((4, 1), dtype=jnp.uint32).at[-1].set(0)
+    steps = steps._replace(active=active, elapsed_ticks=elapsed)
+    updated, _, _ = agent.update(state, steps, jnp.zeros(1), jax.random.key(1))
+    assert np.isfinite(float(updated.reward_rate))

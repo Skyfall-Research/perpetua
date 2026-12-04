@@ -101,8 +101,9 @@ runs execute only trusted code.
 
 ## What CI does not run
 
-Every workflow runs on Linux CPU runners. The following are checked by hand,
-and a passing CI run says nothing about them:
+Every workflow runs on CPU runners, on Linux except for one macOS smoke job.
+The following are checked by hand, and a passing CI run says nothing about
+them:
 
 - **GPU-only tests** (five cases, skipped without a CUDA device):
   `tests/test_compute_example.py::test_measured_gpu_replay_matches_optimizer_state_in_a_fresh_process`
@@ -128,18 +129,20 @@ and a passing CI run says nothing about them:
   blocks of `docs/benchmarks.md` and `docs/presets/coom.md`, and the EnvPool
   Atari blocks of `docs/presets/switching.md` and `docs/task-switching.md`.
   They are never executed, on any machine, by the test suite.
-- **macOS.** No job runs there; the suite is run by hand on Apple Silicon.
+- **macOS.** One job on Apple Silicon checks an environment, two examples and
+  the packaging and checkpoint tests; the rest of the suite is run by hand.
   EnvPool is Linux-only, so its tests and generated pages are skipped on a
   Mac.
 
 Some checks run in CI, but not on every pull request:
 
 - COOM and AgarCL tests, conformance cases and environment-page checks run
-  in `integrations.yml`: nightly, and on pushes that touch those adapters,
+  in `integrations.yml`: nightly, and on pull requests and pushes to `main`
+  that touch those adapters,
   their setup scripts, tests or pages. The main jobs skip them (the runtimes
   are not built there) and name each skip.
-- The learning regression guard (`learning.yml`) runs nightly and on pushes
-  that touch the learners.
+- The learning regression guard (`learning.yml`) runs nightly and on pull
+  requests and pushes to `main` that touch the learners.
 
 The torch-gated tests (every test with the `torch` marker, which includes
 the guide `docs/training.md` with its PyTorch block) and the EnvPool snapshot
@@ -154,8 +157,13 @@ Releases are published by `.github/workflows/release.yml` with PyPI trusted
 publishing; no API token exists to store or leak. The distribution is
 `perpetua-rl`.
 
-1. Set `version` in `pyproject.toml` and merge it to `main`. A version can be
-   uploaded to each index only once, even after it is deleted there.
+1. Set `version` in `pyproject.toml`, run `uv lock` (CI installs with
+   `--locked` and fails on a stale lock), and change the version wherever
+   `git grep` finds the old one: `CITATION.cff` (with `date-released`),
+   `README.md`, `docs/conf.py` and the pages under `docs/introduction/`. Move
+   the "Unreleased" entries of `CHANGELOG.md` under the new version and date.
+   Merge that to `main`. A version can be uploaded to each index only once,
+   even after it is deleted there.
 2. Optionally run the workflow by hand (Actions, Release, Run workflow). It
    builds, checks and publishes to TestPyPI only; install from there with
    `uv pip install --index-url https://test.pypi.org/simple/ --extra-index-url

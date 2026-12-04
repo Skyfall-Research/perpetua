@@ -16,6 +16,7 @@ primitives the native worlds use.
 # JAX 0.11 leaves device/tracer members partly untyped; other strict checks stay enabled.
 # pyright: reportUnknownMemberType=false
 
+import math
 import struct
 import zlib
 from pathlib import Path
@@ -212,9 +213,11 @@ def _png(frames: np.ndarray, fps: float) -> bytes:
         return b"".join((*out, _chunk(b"IDAT", packed[0]), _chunk(b"IEND", b"")))
     # An animated PNG: every frame replaces the whole canvas and the loop never ends.
     out.append(_chunk(b"acTL", struct.pack(">II", count, 0)))
-    # A frame lasts delay / base seconds, both 16-bit: milliseconds down to
-    # 1 fps, whole seconds below that.
-    delay, base = (max(1, round(1000 / fps)), 1000) if fps >= 1 else (round(1 / fps), 1)
+    # A frame lasts delay / base seconds, both 16-bit: milliseconds while they
+    # fit (about 65 s a frame), whole seconds beyond that.
+    delay, base = max(1, round(1000 / fps)), 1000
+    if delay > 0xFFFF:
+        delay, base = round(1 / fps), 1
     if delay > 0xFFFF:
         raise ValueError(f"fps is too low for a PNG frame (at most 65535 s). Got {fps!r}.")
     sequence = 0
@@ -240,11 +243,13 @@ def save(path: str | Path, frames: ArrayLike, *, fps: float = 8.0, scale: int = 
     many times in both directions and ``fps`` sets the playback speed. A GIF
     frame lasts a whole number of hundredths of a second, at least two, so
     its speed is the nearest such value and at most 50 fps; a PNG is exact to
-    the millisecond. Raises ``ValueError`` for another suffix, shape or dtype.
+    the millisecond. Raises ``ValueError`` for another suffix, shape or dtype,
+    and for an ``fps`` too low for the format (a frame lasts at most 655.35 s
+    in a GIF and 65535 s in a PNG).
     """
     scale = as_int(scale, "scale must be a positive integer.", minimum=1)
-    if not fps > 0:
-        raise ValueError(f"fps must be positive. Got {fps!r}.")
+    if isinstance(fps, bool) or not 0 < fps < math.inf:
+        raise ValueError(f"fps must be positive and finite. Got {fps!r}.")
     images = np.asarray(frames)
     if images.ndim == 3:
         images = images[None]
@@ -259,6 +264,10 @@ def save(path: str | Path, frames: ArrayLike, *, fps: float = 8.0, scale: int = 
     if suffix == ".png":
         target.write_bytes(_png(images, fps))
     elif suffix == ".gif":
+        # Viewers replace a delay under 20 ms with a slow default.
+        hundredths = max(2, round(100 / fps))
+        if hundredths > 0xFFFF:
+            raise ValueError(f"fps is too low for a GIF frame (at most 655.35 s). Got {fps!r}.")
         with requires_extra("render", "Writing a GIF"):
             from PIL import Image
 
@@ -267,8 +276,7 @@ def save(path: str | Path, frames: ArrayLike, *, fps: float = 8.0, scale: int = 
             target,
             save_all=True,
             append_images=stills[1:],
-            # Viewers replace a delay under 20 ms with a slow default.
-            duration=10 * max(2, round(100 / fps)),
+            duration=10 * hundredths,
             loop=0,
         )
     else:

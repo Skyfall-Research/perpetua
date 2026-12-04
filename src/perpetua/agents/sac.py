@@ -684,7 +684,14 @@ class SAC:
         # the same batches stay identical, and min(q1, q2) then does nothing.
         q1 = cast(Params, self.critic.init(q1_key, obs.astype(jnp.float32), zeros))
         q2 = cast(Params, self.critic.init(q2_key, obs.astype(jnp.float32), zeros))
-        params = SACParams(actor, q1, q2, q1, q2)
+        # The targets own their buffers: a donated call must not receive one array twice.
+        params = SACParams(
+            actor,
+            q1,
+            q2,
+            cast(Params, jax.tree.map(jnp.copy, q1)),
+            cast(Params, jax.tree.map(jnp.copy, q2)),
+        )
         log_alpha = jnp.log(jnp.asarray(max(self.config.alpha, 1e-8), dtype=jnp.float32))
         resolved = (
             SACHyperparameters.from_config(self.config, default_target_entropy=self.target_entropy)

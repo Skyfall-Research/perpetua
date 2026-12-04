@@ -277,3 +277,28 @@ def test_a_wrapper_around_a_world_without_render_is_refused_by_name() -> None:
     coded: Any = pp.OneHotObservation(exposed, field="task_id", size=2)
     with pytest.raises(ValueError, match=r"ContinualGrid-v0 does not define render"):
         pp.render.frame(coded, state)
+
+
+def test_save_refuses_a_speed_no_format_can_store(tmp_path: Path) -> None:
+    frames = np.zeros((2, 4, 4, 3), dtype=np.uint8)
+    for fps in (float("inf"), float("nan"), True):
+        with pytest.raises(ValueError, match="fps must be positive and finite"):
+            pp.render.save(tmp_path / "run.png", frames, fps=fps)
+    with pytest.raises(ValueError, match="fps is too low for a GIF frame"):
+        pp.render.save(tmp_path / "never.gif", frames, fps=0.001)
+    assert not (tmp_path / "never.gif").exists()
+
+
+def test_animated_png_below_one_frame_a_second_keeps_milliseconds(tmp_path: Path) -> None:
+    frames = np.zeros((2, 4, 4, 3), dtype=np.uint8)
+    pp.render.save(tmp_path / "slow.png", frames, fps=0.75)
+    with cast(Any, Image.open(tmp_path / "slow.png")) as moving:
+        assert moving.info["duration"] == 1333
+
+
+def test_wrappers_pass_render_options_to_the_environment() -> None:
+    env = pp.Oracle(pp.make("ContinualGrid-v0", size=3), expose=["task_id"])
+    state, _, _ = env.init(jax.random.key(0))
+    drawn = env.render(state, cell=8)
+    inner: Any = env.env
+    assert drawn.shape == inner.render(state, cell=8).shape != env.render(state).shape

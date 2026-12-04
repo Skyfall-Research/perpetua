@@ -115,6 +115,18 @@ def _row(step: int, values: Mapping[str, object]) -> dict[str, float | int | boo
     return {"step": step, **{name: _plain(value) for name, value in values.items()}}
 
 
+def _refuse_cut_short(path: Path) -> None:
+    if not path.exists() or path.stat().st_size == 0:
+        return
+    with path.open("rb") as stored:
+        stored.seek(-1, 2)
+        if stored.read(1) != b"\n":
+            raise ValueError(
+                f"{path.name} does not end in a newline, so its last row is "
+                "incomplete. Repair or remove that line before continuing the file."
+            )
+
+
 class _File:
     def __enter__(self) -> Self:
         return self
@@ -138,16 +150,22 @@ class JSONLines(_File):
     rows, so a resumed run records the software it resumed with: pass
     ``pp.reporting.provenance()`` and the runner's ``metadata`` there. A
     non-finite value in a row is stored as ``null``; a header that is not
-    JSON raises before the file is opened.
+    JSON raises before the file is opened. A file whose last line was cut
+    short is refused, not extended.
     """
 
     def __init__(self, path: str | Path, *, header: Mapping[str, JSONValue] | None = None) -> None:
         self.path = Path(path)
         first = None if header is None else json.dumps({"header": dict(header)}, allow_nan=False)
+        _refuse_cut_short(self.path)
         self._file = self.path.open("a", encoding="utf-8")
         if first is not None:
-            self._file.write(first + "\n")
-            self._file.flush()
+            try:
+                self._file.write(first + "\n")
+                self._file.flush()
+            except OSError:
+                self._file.close()
+                raise
 
     def _line(self, record: Mapping[str, object]) -> None:
         self._file.write(json.dumps(record, allow_nan=False) + "\n")
@@ -179,16 +197,11 @@ class CSV(_File):
     def __init__(self, path: str | Path) -> None:
         self.path = Path(path)
         self._columns: list[str] | None = None
+        _refuse_cut_short(self.path)
         if self.path.exists() and self.path.stat().st_size > 0:
-            with self.path.open("rb") as stored:
-                stored.seek(-1, 2)
-                if stored.read(1) != b"\n":
-                    raise ValueError(
-                        f"{self.path.name} does not end in a newline, so its last row is "
-                        "incomplete. Repair or remove that line before continuing the file."
-                    )
             with self.path.open(newline="", encoding="utf-8") as existing:
-                self._columns = next(csv.reader(existing))
+                # A file of blank lines has no header yet.
+                self._columns = next(csv.reader(existing), None) or None
         self._file = self.path.open("a", newline="", encoding="utf-8")
         self._writer = csv.writer(self._file)
 

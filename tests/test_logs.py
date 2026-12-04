@@ -228,3 +228,20 @@ def test_many_closes_every_sink_when_one_fails_to_close() -> None:
     with pytest.raises(OSError, match="disk full"):
         sink.close()
     assert closed == ["a", "b"]
+
+
+def test_json_lines_refuses_a_file_whose_last_row_was_cut_short(tmp_path: Path) -> None:
+    path = tmp_path / "run.jsonl"
+    path.write_text('{"step": 1, "reward": 0.5}\n{"step": 2, "rew')
+    with pytest.raises(ValueError, match="does not end in a newline"):
+        pp.logs.JSONLines(path)
+    assert path.read_text().endswith('"rew')
+
+
+def test_csv_on_a_file_of_blank_lines_writes_its_header(tmp_path: Path) -> None:
+    path = tmp_path / "run.csv"
+    path.write_text("\n")
+    with pp.logs.CSV(path) as sink:
+        sink.write(1, {"reward": 0.5})
+    with path.open(newline="") as stored:
+        assert [row for row in csv.reader(stored) if row] == [["step", "reward"], ["1", "0.5"]]

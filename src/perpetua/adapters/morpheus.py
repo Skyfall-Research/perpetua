@@ -59,7 +59,7 @@ from numpy.typing import NDArray
 
 from perpetua.adapters.host import BackendResult, CPULifetime, CPUState, CPUWorld, HostParams
 from perpetua.adapters.snapshots import BackendSnapshot
-from perpetua.core import EnvInfo, JSONValue
+from perpetua.core import EnvInfo, JSONValue, requires_extra
 from perpetua.drift import Drift
 
 __all__ = [
@@ -595,7 +595,8 @@ class HttpMorpheusClient:
         delete_on_close: bool = True,
         client: Any = None,
     ) -> None:
-        import httpx
+        with requires_extra("morpheus", "The MORPHEUS HTTP client"):
+            import httpx
 
         if type(retries) is not int or retries < 0:
             raise ValueError("MORPHEUS retries must be a non-negative integer.")
@@ -1118,6 +1119,9 @@ class MorpheusLifetime(CPULifetime):
         regimes = tuple(regimes)
         if not regimes:
             raise ValueError("MORPHEUS needs at least one regime.")
+        # Before a client is opened, so a refused reward leaves no connection behind.
+        if isinstance(reward, str) and reward not in REWARDS:
+            raise ValueError(f"Unknown MORPHEUS reward {reward!r}; choose from {sorted(REWARDS)}.")
         if mock:
             live = [
                 name
