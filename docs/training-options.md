@@ -196,9 +196,11 @@ print(float(state.agent.normalizer.samples))  # 32.0
   zeroed, because a lifetime has no episode end. Only the learner sees scaled
   rewards: `metrics` still reports the environment's.
 - **When they move.** The statistics are updated once per `update`, from the
-  rollout's active ticks. That rollout is trained on with the statistics it
-  was collected under, and the new ones take effect from the next rollout.
-  Until the first update they are the identity.
+  rollout's active ticks. That rollout's observations are normalised with the
+  statistics it was collected under, and the new ones take effect from the
+  next rollout; until the first update they are mean 0 and variance 1, so
+  observations pass through apart from the clip. Its rewards are scaled with
+  the return statistics that already include it.
 - **Drift.** By default each statistic is the average over everything the
   learner has seen, so late in a long lifetime a change in the world moves it
   very little. `normalization_step_size` sets a floor on how far one update

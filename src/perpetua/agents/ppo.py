@@ -655,8 +655,9 @@ class PPO:
         eager calls exhausted the process's memory maps and crashed it.
         """
         hyperparameters = state.hyperparameters
-        # The rollout is trained on with the statistics it was collected
-        # under; the statistics that include it take effect afterwards.
+        # Observations are trained on with the statistics the rollout was
+        # collected under; rewards are scaled with the return statistics that
+        # include it.
         normalizer = state.normalizer
         if self.config.normalize_observations or self.config.normalize_rewards:
             normalizer, scaled = advance_normalizer(

@@ -10,6 +10,7 @@ lifetime continues the same file. Nothing here runs inside a compiled tick.
 # JAX 0.11 leaves device/tracer members partly untyped; other strict checks stay enabled.
 # pyright: reportUnknownMemberType=false
 
+import contextlib
 import csv
 import json
 import math
@@ -136,14 +137,17 @@ class JSONLines(_File):
     ``header`` is written once per opening as ``{"header": ...}`` before the
     rows, so a resumed run records the software it resumed with: pass
     ``pp.reporting.provenance()`` and the runner's ``metadata`` there. A
-    non-finite value is stored as ``null``.
+    non-finite value in a row is stored as ``null``; a header that is not
+    JSON raises before the file is opened.
     """
 
     def __init__(self, path: str | Path, *, header: Mapping[str, JSONValue] | None = None) -> None:
         self.path = Path(path)
+        first = None if header is None else json.dumps({"header": dict(header)}, allow_nan=False)
         self._file = self.path.open("a", encoding="utf-8")
-        if header is not None:
-            self._line({"header": dict(header)})
+        if first is not None:
+            self._file.write(first + "\n")
+            self._file.flush()
 
     def _line(self, record: Mapping[str, object]) -> None:
         self._file.write(json.dumps(record, allow_nan=False) + "\n")
@@ -168,13 +172,21 @@ class CSV(_File):
     """Append rows to a CSV file whose columns are fixed by its first row.
 
     Opening an existing file continues it. A row with other columns than the
-    file's raises ``ValueError``; nothing is written for it.
+    file's raises ``ValueError``; nothing is written for it. A file whose last
+    line was cut short is refused, not extended.
     """
 
     def __init__(self, path: str | Path) -> None:
         self.path = Path(path)
         self._columns: list[str] | None = None
         if self.path.exists() and self.path.stat().st_size > 0:
+            with self.path.open("rb") as stored:
+                stored.seek(-1, 2)
+                if stored.read(1) != b"\n":
+                    raise ValueError(
+                        f"{self.path.name} does not end in a newline, so its last row is "
+                        "incomplete. Repair or remove that line before continuing the file."
+                    )
             with self.path.open(newline="", encoding="utf-8") as existing:
                 self._columns = next(csv.reader(existing))
         self._file = self.path.open("a", newline="", encoding="utf-8")
@@ -244,6 +256,7 @@ class Many(_File):
             sink.write(step, values)
 
     def close(self) -> None:
-        """Close every sink."""
-        for sink in self.sinks:
-            sink.close()
+        """Close every sink, also when closing one of them raises."""
+        with contextlib.ExitStack() as stack:
+            for sink in reversed(self.sinks):
+                stack.callback(sink.close)

@@ -212,10 +212,14 @@ def _png(frames: np.ndarray, fps: float) -> bytes:
         return b"".join((*out, _chunk(b"IDAT", packed[0]), _chunk(b"IEND", b"")))
     # An animated PNG: every frame replaces the whole canvas and the loop never ends.
     out.append(_chunk(b"acTL", struct.pack(">II", count, 0)))
-    delay = max(1, round(1000 / fps))
+    # A frame lasts delay / base seconds, both 16-bit: milliseconds down to
+    # 1 fps, whole seconds below that.
+    delay, base = (max(1, round(1000 / fps)), 1000) if fps >= 1 else (round(1 / fps), 1)
+    if delay > 0xFFFF:
+        raise ValueError(f"fps is too low for a PNG frame (at most 65535 s). Got {fps!r}.")
     sequence = 0
     for index, data in enumerate(packed):
-        control = struct.pack(">IIIIIHHBB", sequence, width, height, 0, 0, delay, 1000, 0, 0)
+        control = struct.pack(">IIIIIHHBB", sequence, width, height, 0, 0, delay, base, 0, 0)
         out.append(_chunk(b"fcTL", control))
         sequence += 1
         if index == 0:
@@ -233,8 +237,10 @@ def save(path: str | Path, frames: ArrayLike, *, fps: float = 8.0, scale: int = 
     suffix chooses the format: ``.png`` writes a PNG, animated when there is
     more than one frame, with no extra dependency; ``.gif`` needs Pillow,
     which the ``render`` extra installs. ``scale`` repeats every pixel that
-    many times in both directions and ``fps`` sets the playback speed.
-    Raises ``ValueError`` for another suffix, shape or dtype.
+    many times in both directions and ``fps`` sets the playback speed. A GIF
+    frame lasts a whole number of hundredths of a second, at least two, so
+    its speed is the nearest such value and at most 50 fps; a PNG is exact to
+    the millisecond. Raises ``ValueError`` for another suffix, shape or dtype.
     """
     scale = as_int(scale, "scale must be a positive integer.", minimum=1)
     if not fps > 0:
@@ -261,7 +267,8 @@ def save(path: str | Path, frames: ArrayLike, *, fps: float = 8.0, scale: int = 
             target,
             save_all=True,
             append_images=stills[1:],
-            duration=round(1000 / fps),
+            # Viewers replace a delay under 20 ms with a slow default.
+            duration=10 * max(2, round(100 / fps)),
             loop=0,
         )
     else:

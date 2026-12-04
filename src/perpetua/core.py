@@ -339,7 +339,11 @@ class Oracle[StateT]:
 
     def render(self, state: StateT) -> jax.Array:
         """Draw the wrapped environment's state; see :mod:`perpetua.render`."""
-        return cast(Any, self.env).render(state)
+        draw = getattr(self.env, "render", None)
+        if draw is None:
+            env_id = self.metadata.get("env_id", type(self.env).__name__)
+            raise ValueError(f"{env_id} does not define render(state).")
+        return draw(state)
 
 
 class OneHotObservation[StateT]:
@@ -425,7 +429,11 @@ class OneHotObservation[StateT]:
 
     def render(self, state: StateT) -> jax.Array:
         """Draw the wrapped environment's state; see :mod:`perpetua.render`."""
-        return cast(Any, self.env).render(state)
+        draw = getattr(self.env, "render", None)
+        if draw is None:
+            env_id = self.metadata.get("env_id", type(self.env).__name__)
+            raise ValueError(f"{env_id} does not define render(state).")
+        return draw(state)
 
     def close(self) -> None:
         """Close the wrapped environment if it holds external resources."""
