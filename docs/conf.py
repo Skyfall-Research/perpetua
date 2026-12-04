@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 project = "Perpetua"
-author = "Perpetua contributors"
+author = "SkyfallAI-Research"
 release = "0.0.1a1"
 
 extensions = [

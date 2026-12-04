@@ -3,7 +3,7 @@ message: If you use Perpetua, please cite it and the benchmarks you run.
 title: "Perpetua: Never-Ending, Changing Worlds for Continual Reinforcement Learning"
 type: software
 authors:
-  - name: Perpetua contributors
+  - name: SkyfallAI-Research
 version: 0.0.1a1
 date-released: "2026-12-01"
 license: MIT
