@@ -4,8 +4,8 @@ title: "Perpetua: Never-Ending, Changing Worlds for Continual Reinforcement Lear
 type: software
 authors:
   - name: SkyfallAI-Research
-version: 0.0.1a1
-date-released: "2026-12-01"
+version: 0.0.1a2
+date-released: "2026-12-04"
 license: MIT
 repository-code: https://github.com/Skyfall-Research/perpetua
 url: https://skyfall-research.github.io/perpetua/
