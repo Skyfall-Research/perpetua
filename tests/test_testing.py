@@ -3,6 +3,7 @@
 # JAX typing surfaces are partially annotated.
 # pyright: reportUnknownMemberType=false
 
+import itertools
 from typing import Any, NamedTuple, cast
 
 import jax
@@ -20,8 +21,12 @@ from perpetua.testing import ContractError
 class Broken:
     """Delegates to a real environment and breaks one part of the contract."""
 
+    _built = itertools.count()
+
     def __init__(self, env: Any, fault: str) -> None:
         self.env, self.fault = env, fault
+        # Each instance draws its own noise; an object address can repeat between two.
+        self.noise = next(Broken._built)
 
     def __getattr__(self, name: str) -> Any:
         return getattr(self.env, name)
@@ -50,7 +55,7 @@ class Broken:
     def step(self, state: Any, action: Any, key: jax.Array) -> Any:
         state, obs, reward, info = self.env.step(state, action, key)
         if self.fault == "nondeterministic":
-            reward = reward + jax.random.uniform(jax.random.key(id(self) % 1000))
+            reward = reward + jax.random.uniform(jax.random.key(self.noise))
         if self.fault == "shape":
             obs = obs[..., :-1]
         if self.fault == "leak":
