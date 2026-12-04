@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "perpetua-rl"
-version = "0.0.1a1"
+version = "0.0.1a2"
 description = "A lifetime-first interface for continual reinforcement learning"
 license = "MIT"
 license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]

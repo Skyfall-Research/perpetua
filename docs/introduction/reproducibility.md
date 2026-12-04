@@ -86,7 +86,7 @@ scripts do, under the `provenance` key, and checkpoints record it.
 import perpetua as pp
 
 pp.reporting.provenance()
-# {"perpetua": "0.0.1a1", "revision": "<commit hash>", "dirty": False,
+# {"perpetua": "0.0.1a2", "revision": "<commit hash>", "dirty": False,
 #  "jax": "...", "backend": "cpu", "python": "...", "platform": "Linux-x86_64"}
 ```
 

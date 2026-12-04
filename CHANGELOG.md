@@ -4,7 +4,7 @@ Perpetua is an alpha: anything may change between releases. This file lists
 changes that alter results, checkpoints or the public contract, so that a run
 can be compared with an earlier one.
 
-## Unreleased
+## 0.0.1a2 (2026-12-04)
 
 ### Changes checkpoints
 

@@ -217,7 +217,7 @@ If you use Perpetua, please cite it and the benchmarks you run.
   author       = {{SkyfallAI-Research}},
   year         = {2026},
   howpublished = {\url{https://github.com/Skyfall-Research/perpetua}},
-  note         = {Version 0.0.1a1}
+  note         = {Version 0.0.1a2}
 }
 ```
 
