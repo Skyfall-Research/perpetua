@@ -87,6 +87,8 @@ package). Jelly Bean World (Apache-2.0) is only acknowledged: no code is used.
 | JAX, flax, optax, orbax | Apache-2.0 | core and `training` dependencies |
 | httpx | BSD-3-Clause | optional `morpheus` extra |
 | PyTorch | BSD-style | optional `torch` extra |
+| Pillow | MIT-CMU | optional `render` extra |
+| tensorboardX | MIT | optional `tensorboard` extra |
 
 Two GPL projects are not dependencies. MinAtar (GPL-3.0) and the Arcade Learning
 Environment (GPL-2.0) are linked from the docs only: Perpetua does not import

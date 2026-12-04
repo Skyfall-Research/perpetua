@@ -359,3 +359,17 @@ def test_reward_centering_settings_are_validated_at_construction() -> None:
         with pytest.raises(ValueError, match=r"centering_step_size must be in \[0, 1\]"):
             config(centering_step_size=value)
     assert config(reward_centering=True, centering_step_size=1.0).reward_centering is True
+
+
+def test_donating_runner_vmaps_over_lifetimes_from_a_vmapped_init() -> None:
+    env = pp.make("ContinualGrid-v0", size=3)
+    config = DQNConfig(rollout_steps=4, buffer_capacity=16, batch_size=2)
+    trainer = DQNRunner(env, DQN(action_size=5, config=config), donate=True)
+    # The online and target networks start equal; each must own its buffers.
+
+    def start(seed: jax.Array) -> Any:
+        return trainer.init(seed=seed)
+
+    batch = jax.vmap(start)(jnp.arange(2))
+    state = jax.vmap(trainer)(batch)
+    assert np.asarray(state.updates.lo).tolist() == [1, 1]

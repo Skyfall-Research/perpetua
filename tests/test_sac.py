@@ -631,3 +631,17 @@ def test_a_rollout_longer_than_the_replay_is_refused_as_for_dqn() -> None:
         with pytest.raises(ValueError, match=message):
             config(rollout_steps=16, buffer_capacity=8, batch_size=4)
     SACConfig(rollout_steps=8, buffer_capacity=8, batch_size=4)
+
+
+def test_donating_runner_vmaps_over_lifetimes_from_a_vmapped_init() -> None:
+    env = pp.make("gymnax/Pendulum-v1")
+    config = SACConfig(rollout_steps=4, buffer_capacity=16, batch_size=2, gradient_steps=2)
+    trainer = SACRunner(env, agent_for(env, config), donate=True)
+    # Each critic and its target start equal; each must own its buffers.
+
+    def start(seed: jax.Array) -> Any:
+        return trainer.init(seed=seed)
+
+    batch = jax.vmap(start)(jnp.arange(2))
+    state = jax.vmap(trainer)(batch)
+    assert np.asarray(state.updates.lo).tolist() == [1, 1]

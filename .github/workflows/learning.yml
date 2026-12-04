@@ -3,7 +3,21 @@ name: Learning regression guard
 # (scripts/learning_guard.py). Too slow for every push, so it runs nightly and
 # when learner code changes.
 on:
+  # Feature branches run through their pull request, not on every push.
   push:
+    branches: [main]
+    paths:
+      - 'src/perpetua/agents/**'
+      - 'src/perpetua/runtime.py'
+      - 'src/perpetua/metrics.py'
+      - 'scripts/learning_guard.py'
+      - 'src/perpetua/torch_bridge.py'
+      - 'tests/test_torch_bridge.py'
+      - 'scripts/measure_baseline.py'
+      - 'tests/test_scripts.py'
+      - 'tests/conftest.py'
+      - '.github/workflows/learning.yml'
+  pull_request:
     paths:
       - 'src/perpetua/agents/**'
       - 'src/perpetua/runtime.py'

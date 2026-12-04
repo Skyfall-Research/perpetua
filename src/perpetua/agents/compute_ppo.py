@@ -64,9 +64,9 @@ def _empty_rollout(obs: jax.Array, mask: jax.Array, steps: int) -> Rollout:
         jnp.zeros((steps, *mask.shape), dtype=jnp.bool_),
         jnp.zeros(shape, dtype=jnp.bool_),
         jnp.zeros(shape, dtype=jnp.int32),
-        jnp.zeros(shape),
-        jnp.zeros(shape),
-        jnp.zeros(shape),
+        jnp.zeros(shape, dtype=jnp.float32),
+        jnp.zeros(shape, dtype=jnp.float32),
+        jnp.zeros(shape, dtype=jnp.float32),
         jnp.zeros(shape, dtype=jnp.uint32),
     )
 

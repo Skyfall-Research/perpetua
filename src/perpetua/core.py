@@ -337,13 +337,13 @@ class Oracle[StateT]:
         """Return evaluator-only diagnostics, not ordinary agent observations."""
         return self.env.privileged(state)
 
-    def render(self, state: StateT) -> jax.Array:
+    def render(self, state: StateT, **options: Any) -> jax.Array:
         """Draw the wrapped environment's state; see :mod:`perpetua.render`."""
         draw = getattr(self.env, "render", None)
         if draw is None:
             env_id = self.metadata.get("env_id", type(self.env).__name__)
             raise ValueError(f"{env_id} does not define render(state).")
-        return draw(state)
+        return draw(state, **options)
 
 
 class OneHotObservation[StateT]:
@@ -427,13 +427,13 @@ class OneHotObservation[StateT]:
         """Evaluator-only diagnostics of the wrapped environment."""
         return self.env.privileged(state)
 
-    def render(self, state: StateT) -> jax.Array:
+    def render(self, state: StateT, **options: Any) -> jax.Array:
         """Draw the wrapped environment's state; see :mod:`perpetua.render`."""
         draw = getattr(self.env, "render", None)
         if draw is None:
             env_id = self.metadata.get("env_id", type(self.env).__name__)
             raise ValueError(f"{env_id} does not define render(state).")
-        return draw(state)
+        return draw(state, **options)
 
     def close(self) -> None:
         """Close the wrapped environment if it holds external resources."""

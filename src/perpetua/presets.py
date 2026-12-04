@@ -19,7 +19,7 @@ from contextlib import suppress
 from typing import Any, cast
 
 import perpetua as pp
-from perpetua.core import as_int
+from perpetua.core import as_int, requires_extra
 from perpetua.drift import Cyclic
 from perpetua.tasks import OnSwitch
 from perpetua.tuning import TuningProtocol
@@ -117,7 +117,8 @@ def switching_minatar(
     if len(games) < 2:
         raise ValueError("switching_minatar needs at least two games.")
     period = _period(period)
-    from perpetua.adapters.gymnax_params import GymnaxParameters
+    with requires_extra("interop", "switching_minatar"):
+        from perpetua.adapters.gymnax_params import GymnaxParameters
 
     env = _switched((GymnaxParameters(game) for game in games), period, on_switch=on_switch)
     return _with_preset(
@@ -142,9 +143,10 @@ def meal_sequence(
     """
     sequence_length = as_int(sequence_length, "meal_sequence needs at least two tasks.", minimum=2)
     period = _period(period)
-    import meal
+    with requires_extra("meal", "meal_sequence"):
+        import meal
 
-    from perpetua.adapters.meal import MealOvercooked
+        from perpetua.adapters.meal import MealOvercooked
 
     backends = meal.make_sequence(
         sequence_length=sequence_length,

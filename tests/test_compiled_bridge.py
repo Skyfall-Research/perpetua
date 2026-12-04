@@ -419,3 +419,13 @@ def test_host_actions_reach_the_simulator_c_contiguous() -> None:
     assert actions.flags.c_contiguous
     assert actions.dtype == np.int32
     assert actions.tolist() == [1, 0]
+
+
+def test_a_restarting_task_switch_over_a_compiled_bridge_is_refused() -> None:
+    from perpetua.adapters.host import CPULifetime
+
+    tasks = [CPULifetime(cast(Any, _Counter()), env_id="fake", compiled=True) for _ in range(2)]
+    schedule = pp.drift.Cyclic([0.0, 1.0], 2)
+    with pytest.raises(ValueError, match="on_switch='restart'.*starts only once"):
+        pp.tasks.switch(cast(Any, tasks), schedule, on_switch="restart")
+    pp.tasks.switch(cast(Any, tasks), schedule)

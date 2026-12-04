@@ -532,7 +532,8 @@ class DQN:
         resolved.validate()
         return DQNState(
             params,
-            params,
+            # Its own buffers: a donated call must not receive one array twice.
+            cast(Params, jax.tree.map(jnp.copy, params)),
             self.optimizer.init(params),
             Clock.from_int(0),
             jnp.int32(0),
